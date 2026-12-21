@@ -61,13 +61,24 @@ for each name in the action list):
      - `event_type` (Text) → `nutrition`
      - `client_payload` (Dictionary) → inside it, add `samples` (Text) → tap the field and pick the **Combined Text** variable.
 
-That's it. GitHub replies with an empty body when it works.
+Steps 7 and 8 go **after** End Repeat, not inside the loop. If they're inside, the Shortcut
+sends one request per sample and you'll see the same reply many times.
+
+That's it. GitHub replies with an empty body (HTTP 204) when it works, so there's nothing to show.
 
 **First run:** tap ▶. iOS asks to let the Shortcut read Health data: allow all five types. Then
 open <https://github.com/Kupcak3d/Bisonman/actions>: a new *Update dashboard* run triggered by
 `repository_dispatch` should appear within a few seconds, and the Fueling card fills in a
 couple of minutes later. If nothing appears, add a **Show Result** action after step 8 to see
-GitHub's error (401 = wrong token, 404 = token can't see the repo or lacks *Contents: write*).
+GitHub's reply:
+
+| Reply | Fix |
+|---|---|
+| 401 "Requires authentication" | The Authorization header isn't being sent: check it's under Headers, spelled `Authorization`, value `Bearer github_pat_…` |
+| 401 "Bad credentials" | The token is wrong or expired: paste it again |
+| 404 | The token can't see the repo, or lacks *Contents: Read and write* |
+| 422 "event type is not a permitted key" | The body key must be `event_type`, with an underscore |
+| 422 about `client_payload` | `client_payload` must be a **Dictionary**, with `samples` (Text) inside it |
 
 ## 4. Run it automatically
 
