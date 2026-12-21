@@ -189,6 +189,10 @@ def avatar(plan, sessions, wellness, load_rows, history_days, today):
     total_weeks = max(s["week"] for s in sessions)
     gear_rows, progress = gear(sessions, today, cur["week"])
     factors = r_parts + l_parts
+    # One medal per race finished before this plan (athlete.races_completed in
+    # plan.json), plus the 70.3 once its race session is done.
+    medals = int(plan.get("athlete", {}).get("races_completed", 0) or 0)
+    medals += sum(1 for s in sessions if s["kind"] == "race" and s["status"] == "done")
     return {
         "mood": mood,
         "mood_label": MOOD_LABEL[mood],
@@ -201,5 +205,6 @@ def avatar(plan, sessions, wellness, load_rows, history_days, today):
         "hard": bool(session and session["hard"]),
         "gear": gear_rows,
         "progress": progress,
+        "medals": medals,
         "lines": lines(mood, action, session, factors, gear_rows, cur["week"], total_weeks, plan["race"]),
     }

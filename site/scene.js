@@ -389,8 +389,7 @@
     // mantel with a medal and candles
     rect(x0 - 4, 54, x1 - x0 + 8, 4, "#5e3820"); rect(x0 - 4, 54, x1 - x0 + 8, 1, "#8e5a34");
     rect(x0 + 6, 46, 2, 8, "#f0e8d0"); rect(x0 + 11, 48, 2, 6, "#f0e8d0");
-    rect(x0 + 40, 40, 1, 8, "#2f8ae0"); rect(x0 + 44, 40, 1, 8, "#e0402a");          // medal ribbon
-    disc(x0 + 42, 50, 3, "#e8c040", "#b08a20");
+    rect(x0 + 38, 47, 8, 7, "#3a2010"); rect(x0 + 39, 48, 6, 5, "#f0e8d0"); dot(x0 + 42, 50, "#3a2010"); dot(x0 + 43, 49, "#3a2010"); // clock
     // firebox
     const fx0 = 190, fx1 = 226, fy0 = 66;
     rect(fx0 - 2, fy0 - 2, fx1 - fx0 + 4, GY - fy0 - 2, stone[3]);
@@ -419,6 +418,42 @@
       const q = (t * 0.8 + i / 3) % 1;
       if (q < 0.7) dot(FIRE_X - 6 + i * 6 + Math.sin(q * 9 + i) * 2, GY - 20 - q * 12, "#ffd36a");
     }
+  }
+
+  // A framed case on the wall with one medal per race he has finished. It sits
+  // between his chair and the fireplace, clear of his head and his "zzz".
+  const MEDAL = [["#fff0a0", "#e8c040", "#b08a20"], ["#ffffff", "#c8c8d0", "#8a8a96"], ["#f0b080", "#c87a40", "#8a4a20"]];
+  const RIBBON = [["#2f8ae0", "#e0402a"], ["#e8ff3a", "#26262a"], ["#e0402a", "#ffffff"], ["#38bdf8", "#f472b6"]];
+  function medalCase(n, t) {
+    if (!n) return;
+    const cols = 4, cw = 10, x0 = 137, y0 = 10;
+    const rows = Math.ceil(n / cols), ch = Math.max(7, Math.min(12, Math.floor(40 / rows)));
+    const w = cols * cw + 1, h = rows * ch + 2;
+    rect(x0 - 2, y0 - 2, w + 4, h + 4, "#3a2010"); rect(x0 - 2, y0 - 2, w + 4, 1, "#8e5a34");
+    rect(x0, y0, w, h, "#1e2a3a");
+    for (let i = 0; i < n; i++) {
+      const cx = x0 + 5 + (i % cols) * cw, cy = y0 + 1 + Math.floor(i / cols) * ch;
+      const [ra, rb] = RIBBON[Math.floor(rnd(i, 150) * RIBBON.length)];
+      const [hi, base, sh] = MEDAL[i % 5 === 0 ? 0 : Math.floor(rnd(i, 151) * 3)];
+      const rib = Math.max(1, ch - 9);
+      rect(cx - 2, cy, 2, rib, ra); rect(cx, cy, 2, rib, rb);
+      const my = cy + rib + 3;
+      disc(cx, my, 3, base, sh);
+      dot(cx - 1, my - 1, hi); dot(cx, my - 2, hi);
+      if (mod(t * 0.7 - i * 0.13, 1) < 0.06) { dot(cx - 1, my - 1, "#ffffff"); dot(cx, my, "#ffffff"); }  // a glint runs along the case
+    }
+    // brass plate with the count
+    const label = String(n);
+    rect(x0 + w / 2 - 6, y0 + h + 3, 12, 6, "#b08a20"); rect(x0 + w / 2 - 6, y0 + h + 3, 12, 1, "#e8c040");
+    digits(label, Math.round(x0 + w / 2 - label.length * 2), y0 + h + 4, "#3a2010");
+  }
+  const DIGITS = ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
+    "111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"];
+  function digits(str, x, y, c) {
+    [...str].forEach((d, k) => {
+      const bits = DIGITS[+d];
+      for (let i = 0; i < 15; i++) if (bits[i] === "1") dot(x + k * 4 + (i % 3), y + Math.floor(i / 3) - 1 + 1, c);
+    });
   }
 
   // Warm, flickering light from the fire over the room (and over him).
@@ -452,6 +487,7 @@
       lights = [];
       if (state.bison.action === "rest") {
         room(P, season, tod, t);
+        medalCase(state.medals || 0, t);
         // the room is darker at night, but the fire and candles stay bright
         if (tod !== "day") { g.fillStyle = tod === "night" ? "rgba(10,6,20,0.35)" : "rgba(30,15,30,0.15)"; g.fillRect(0, 0, SW, SH); fireplace(t, true); }
         g.drawImage(sprite, OX, OY);
