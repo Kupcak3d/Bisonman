@@ -1,6 +1,6 @@
 # Bisonman: 70.3 training dashboard
 
-A live dashboard for a sub-6 Ironman 70.3 on **Sun Jun 27, 2027**. Twice a day a GitHub Action
+A live dashboard for a sub-6 Ironman 70.3 on **Sun Jun 27, 2027**. Every hour from about 6am to 10pm (Toronto time) a GitHub Action
 pulls your workouts and recovery data from Garmin, fills your latest test results into every
 session, adjusts upcoming sessions, projects your finish and publishes the page to GitHub Pages.
 
