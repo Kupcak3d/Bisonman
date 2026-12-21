@@ -9,6 +9,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  repository_dispatch:
+    types: [nutrition]   # the iOS Shortcut sends Apple Health food totals (docs/nutrition-shortcut.md)
 
 permissions:
   contents: read
@@ -46,6 +48,10 @@ jobs:
           path: data
           key: data-${{ github.run_id }}
           restore-keys: data-
+
+      - name: Store nutrition from the iOS Shortcut
+        if: github.event_name == 'repository_dispatch'
+        run: python -m bisonman.nutrition "$GITHUB_EVENT_PATH"
 
       - name: Sync and build
         env:

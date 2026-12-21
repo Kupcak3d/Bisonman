@@ -1,0 +1,91 @@
+# Send MacroFactor's numbers to the dashboard with an iOS Shortcut
+
+MacroFactor writes your food totals and weigh-ins to Apple Health. A Shortcut on your iPhone
+reads the last 7 days from Health and sends them to this repo, which rebuilds the dashboard's
+**Fueling** card. Sending a whole week each time means a missed night fixes itself.
+
+Setup takes about 15 minutes. You need: your iPhone, the Shortcuts app, and a GitHub token.
+
+## 1. Let MacroFactor write to Apple Health
+
+In MacroFactor's settings, open the Apple Health integration and turn on writing **nutrition**
+(energy, protein, carbs, fat) and **weight**. Check the Health app afterwards: Browse →
+Nutrition → Protein should show MacroFactor as a source.
+
+## 2. Make a GitHub token that can only poke this repo
+
+1. Open <https://github.com/settings/personal-access-tokens/new> (fine-grained token).
+2. **Name:** `Bisonman shortcut`. **Expiration:** custom, pick a date after race day, such as Jul 31 2027.
+3. **Repository access:** Only select repositories → `Kupcak3d/Bisonman`.
+4. **Permissions → Repository permissions → Contents:** Read and write. Leave everything else at No access.
+5. Generate, and copy the token (starts with `github_pat_`). You'll paste it into the Shortcut once.
+
+Keep the token in the Shortcut only. Don't share the Shortcut with anyone, since the token is inside it.
+
+## 3. Build the Shortcut
+
+Shortcuts app → **+** → name it **Bisonman fuel sync**. Add these actions in order (search
+for each name in the action list):
+
+**Read Health (5 actions + 5 "Add to Variable")**
+
+1. **Find Health Samples** → tap *Type* → **Dietary Energy**. Tap *Add Filter* → **Start Date** · *is in the last* · **7 days**. Leave *Limit* off.
+2. **Add to Variable** → variable name **Samples**.
+3. Long-press the Find action → **Duplicate**, drag the copy below step 2, change *Type* to **Protein**. Add another **Add to Variable** → **Samples** after it.
+4. Do the same for **Carbohydrates**, **Total Fat** and **Weight** (Body Mass). You end up with five Find / Add to Variable pairs.
+
+**Turn the samples into text**
+
+5. **Repeat with Each** → item in **Samples**.
+6. Inside the repeat, add **Text** and build this line, with `|` between the parts:
+
+   ```
+   [Repeat Item → Type]|[Repeat Item → Start Date]|[Repeat Item → Value]|[Repeat Item → Unit]
+   ```
+
+   To insert each part: tap in the text field, tap **Repeat Item** in the variable bar, then tap
+   the inserted token and pick the property (Type, Start Date, Value, Unit). For **Start Date**,
+   also set *Date Format* to **ISO 8601** and turn on *Include ISO 8601 Time*.
+7. After **End Repeat**, add **Combine Text** → *Repeat Results* with **New Lines**.
+
+**Send it**
+
+8. **Get Contents of URL**
+   - URL: `https://api.github.com/repos/Kupcak3d/Bisonman/dispatches`
+   - Tap *Show More*. **Method:** POST
+   - **Headers** (tap *Add new header* three times):
+     - `Authorization` → `Bearer github_pat_…your token…`
+     - `Accept` → `application/vnd.github+json`
+     - `X-GitHub-Api-Version` → `2022-11-28`
+   - **Request Body:** JSON, with two fields:
+     - `event_type` (Text) → `nutrition`
+     - `client_payload` (Dictionary) → inside it, add `samples` (Text) → tap the field and pick the **Combined Text** variable.
+
+That's it. GitHub replies with an empty body when it works.
+
+**First run:** tap ▶. iOS asks to let the Shortcut read Health data: allow all five types. Then
+open <https://github.com/Kupcak3d/Bisonman/actions>: a new *Update dashboard* run triggered by
+`repository_dispatch` should appear within a few seconds, and the Fueling card fills in a
+couple of minutes later. If nothing appears, add a **Show Result** action after step 8 to see
+GitHub's error (401 = wrong token, 404 = token can't see the repo or lacks *Contents: write*).
+
+## 4. Run it automatically
+
+Health data is locked while your phone is locked, so trigger it when the phone is in use:
+
+1. Shortcuts → **Automation** → **+** → **App** → choose **MacroFactor** → tick **Is Closed** (untick *Is Opened*) → **Run Immediately** → pick **Bisonman fuel sync**.
+2. Optional backup: another automation, **Time of Day** → 9:00 PM daily → **Run Immediately** → same shortcut. It may skip on nights the phone is locked at 9; the app trigger covers those.
+
+Each run starts a dashboard rebuild (about two minutes). If several runs queue up, GitHub keeps
+only the newest, which already holds the whole week.
+
+## What the dashboard does with it
+
+- Food totals are summed per day and kept in `data/nutrition.json` in the Actions cache with
+  the rest of the synced data. Nothing is committed to the repo.
+- Your latest weigh-in turns the g/kg targets into grams. The weight itself isn't published,
+  but someone could work it out from the gram targets, since the dashboard page is public.
+- Daily carb target by training time that day (a hard session moves up a band):
+  rest 3–4 g/kg · under 1 h 4–5 · 1–2 h 5–7 · 2–3 h 6–8 · 3 h+ 8–10. Protein 1.6–2.0 g/kg every day.
+- Sessions of 75 min or more get in-session fueling: 30–60 g carbs/h, or 60–90 g/h for 2.5 h+,
+  bricks and races. Use the long rides to train your gut up to race day's 80–90 g/h.

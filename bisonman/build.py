@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import garmin, logs, strava, targets, vo2
+from . import garmin, logs, nutrition, strava, targets, vo2
 from .adapt import adapt
 from .avatar import avatar, readiness_score
 from .load import forecast, series
@@ -67,6 +67,7 @@ def main(argv=None):
     well = read_json(DATA / "wellness.json", {})
     test_logs = read_json(DATA / "test_logs.json", [])
     vo2_logs = read_json(DATA / "vo2max_logs.json", [])
+    food = read_json(DATA / "nutrition.json", {})
     if not args.offline:
         use_strava = bool(os.environ.get("STRAVA_REFRESH_TOKEN"))
         if use_strava:
@@ -104,6 +105,9 @@ def main(argv=None):
         for k in ("title", "original_title"):
             if s.get(k):
                 s[k] = targets.render(s[k], z)
+        fuel = nutrition.session_fuel(s)
+        if fuel:
+            s["fuel"] = fuel
     history_days = (today - date.fromisoformat(activities[0]["date"])).days if activities else 0
     recent = [a for a in activities if a["date"] >= (today - timedelta(days=21)).isoformat()]
     out = {
@@ -121,6 +125,7 @@ def main(argv=None):
         "load_basis": {"tss_methods": tss_methods(activities, today), "thresholds": th},
         "wellness": with_readiness(well, today - timedelta(days=28)),
         "vo2max": vo2.summary(activities, vo2_logs, athlete["max_hr"], rest_hr, today),
+        "nutrition": nutrition.summary(food, result["sessions"], activities, plan, today),
         "recent_activities": sorted(recent, key=lambda a: a["start"], reverse=True)[:15],
     }
     write_json(ROOT / "site" / "data.json", out)

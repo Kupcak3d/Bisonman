@@ -30,6 +30,7 @@ function render(d) {
   if (parts.length) $("load-hint").insertAdjacentHTML("beforeend", ` Last 6 weeks' TSS came from: ${parts.join(", ")} workouts.`);
   hoursChart($("hours-chart"), d.weeks, d.today);
   barChart($("km-chart"), d.weeks, d.today);
+  renderFuel(d);
   renderRecovery(d);
   renderChanges(d);
   renderPlan(d);
@@ -169,6 +170,7 @@ function renderToday(d) {
     ${s.original_title ? `<p class="was">${esc(s.original_title)}</p>` : ""}
     <p class="sub">${sessionMeta(s)}${sessionMeta(s) ? " · " : ""}${s.planned_tss ? `${s.planned_tss} TSS · ` : ""}${esc(s.phase)}${
       s.actual_min != null ? ` · <b>did ${s.actual_min} min${s.actual_km ? `, ${s.actual_km} km` : ""}</b>` : ""}</p>
+    ${s.fuel ? `<p class="fuel">⛽ ${esc(s.fuel.text)}</p>` : ""}
     ${s.notes.length ? `<ul class="notes">${s.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div>`).join("");
 }
 
@@ -178,6 +180,7 @@ function dayRows(list) {
   return Object.entries(byDay).map(([date, ss]) => `<li><span class="when">${shortDate(date)}</span>
     <span class="what">${ss.map((s) => `<span class="line">${sportTag(s)} ${sessionTitle(s)} ${badges(s)}
       ${s.original_title ? `<small class="was">${esc(s.original_title)}</small>` : ""}
+      ${s.fuel ? `<small class="fuel">⛽ ${esc(s.fuel.text)}</small>` : ""}
       ${(s.notes || []).map((n) => `<small>${esc(n)}</small>`).join("")}
       ${s.actual_min != null ? `<small>Did ${s.actual_min} of ${s.minutes} min${s.actual_km ? `, ${s.actual_km} km` : ""}${s.actual_pace ? ` @ ${s.actual_pace}/km` : ""}</small>` : ""}</span>`).join("")}</span></li>`).join("");
 }
@@ -449,6 +452,65 @@ function renderTests(d) {
   $("tests").innerHTML = `<tr><th>Test</th><th class="num">Latest</th><th>When</th><th class="wide">Sets</th></tr>` +
     d.tests.map((t) => `<tr><td>${esc(t.name)}</td><td class="num">${t.value == null ? "–" : esc(t.value)}</td>
       <td>${t.value == null ? `<span class="muted">not tested</span>` : esc(src(t))}</td><td class="wide">${esc(t.sets)}</td></tr>`).join("");
+}
+
+// ---------- fueling ----------
+
+const range = (r, unit = "") => (r ? `${r[0]}–${r[1]}${unit}` : "–");
+
+function renderFuel(d) {
+  const n = d.nutrition;
+  if (!n) { $("fuel-card").hidden = true; return; }
+  const past = n.days.filter((r) => r.date <= d.today);
+  const ahead = n.days.filter((r) => r.date >= d.today);
+  const hint = [];
+  if (!n.has_weight) hint.push(`Targets are per kg until a weigh-in reaches Apple Health (or set <code>athlete.weight_kg</code> in the plan).`);
+  if (n.updated_at) hint.push(`Last sync from your phone ${esc(n.updated_at.replace("T", " "))}.`);
+  else hint.push(`No intake yet: set up the <a href="https://github.com/${esc(d.repo || "Kupcak3d/Bisonman")}/blob/main/docs/nutrition-shortcut.md">iOS Shortcut</a>.`);
+  if (n.carb_days_hit) hint.push(`Carbs on target ${n.carb_days_hit[0]} of the last ${n.carb_days_hit[1]} logged days.`);
+  $("fuel-hint").insertAdjacentHTML("beforeend", " " + hint.join(" "));
+  fuelChart($("fuel-chart"), past, n.has_weight);
+
+  const fuelBy = {};
+  d.sessions.forEach((s) => { if (s.fuel) (fuelBy[s.date] ||= []).push(s); });
+  $("fuel").innerHTML = `<tr><th>Day</th><th class="num">Training</th><th class="num">Carbs</th><th class="num">Protein</th><th class="wide">During sessions</th></tr>` +
+    ahead.map((r) => `<tr${r.date === d.today ? ` class="now"` : ""}><td>${r.date === d.today ? "<b>Today</b>" : shortDate(r.date)}</td>
+      <td class="num">${r.minutes ? dur(r.minutes) : "Rest"}</td>
+      <td class="num">${n.has_weight ? range(r.carbs_g, " g") : range(r.carbs_g_kg, " g/kg")}</td>
+      <td class="num">${n.has_weight ? range(r.protein_g, " g") : range(r.protein_g_kg, " g/kg")}</td>
+      <td class="wide">${(fuelBy[r.date] || []).map((s) => `${sportTag(s)} ${esc(range(s.fuel.carbs_g_h, " g/h"))} <small class="muted">~${esc(range(s.fuel.total_g, " g"))}</small>`).join("<br>") || `<span class="muted">Water</span>`}</td></tr>`).join("");
+}
+
+function fuelChart(el, days, hasWeight) {
+  const logged = days.filter((r) => r.intake);
+  if (!logged.length && !hasWeight) { el.innerHTML = ""; return; }
+  const w = 1040, h = 200, pad = { l: 40, r: 8, t: 10, b: 22 };
+  const vals = days.flatMap((r) => [r.intake?.carbs_g || 0, r.intake?.protein_g || 0, hasWeight ? r.carbs_g[1] : 0]);
+  const max = niceStep(Math.max(100, ...vals) / 4) * 4;
+  const band = (w - pad.l - pad.r) / days.length;
+  const bw = Math.min(18, band * 0.45);
+  const y = (v) => h - pad.b - (v / max) * (h - pad.t - pad.b);
+  let marks = "";
+  days.forEach((r, i) => {
+    const cx = pad.l + band * i + band / 2;
+    if (hasWeight) marks += `<rect x="${cx - band * 0.4}" y="${y(r.carbs_g[1])}" width="${band * 0.8}" height="${y(r.carbs_g[0]) - y(r.carbs_g[1])}" rx="3" fill="var(--series-1-dim)"/>`;
+    const c = r.intake?.carbs_g;
+    if (c != null) marks += `<rect x="${cx - bw / 2}" y="${y(c)}" width="${bw}" height="${y(0) - y(c)}" rx="3" fill="var(--series-1)"/>`;
+    const p = r.intake?.protein_g;
+    if (p != null) marks += `<line x1="${cx - band * 0.4}" x2="${cx + band * 0.4}" y1="${y(p)}" y2="${y(p)}" stroke="var(--swim)" stroke-width="3" stroke-linecap="round"/>`;
+    marks += `<text x="${cx}" y="${h - 6}" text-anchor="middle">${DOW[parseDate(r.date).getDay()][0]}</text>`;
+    marks += `<rect data-i="${i}" x="${cx - band / 2}" y="0" width="${band}" height="${h}" fill="transparent"/>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Daily carbs and protein eaten vs carb target, last two weeks">${axisY(max, h, pad, w)}${marks}</svg>`;
+  el.querySelectorAll("rect[data-i]").forEach((rect) => {
+    rect.addEventListener("pointermove", (e) => {
+      const r = days[rect.dataset.i], k = r.intake || {};
+      showTip(e, `<b>${shortDate(r.date)}</b> · ${r.minutes ? dur(r.minutes) + " training" : "rest"}<br>` +
+        (hasWeight ? `Carb target ${range(r.carbs_g, " g")}<br>` : `Carb target ${range(r.carbs_g_kg, " g/kg")}<br>`) +
+        (r.intake ? `Ate ${k.kcal ?? "–"} kcal · C ${k.carbs_g ?? "–"} g · P ${k.protein_g ?? "–"} g · F ${k.fat_g ?? "–"} g` : "Nothing logged"));
+    });
+    rect.addEventListener("pointerleave", hideTip);
+  });
 }
 
 function renderRecovery(d) {
