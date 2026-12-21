@@ -48,6 +48,7 @@
   ]
  },
  "athlete": {
+  "fuel_in_grams": true,
   "races_completed": 11,
   "max_hr": 190,
   "resting_hr": 55,
