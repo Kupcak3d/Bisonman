@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<title>Bernie's world · 70.3 Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="viz-root scene-page">
+  <p class="back"><a href="./">← Dashboard</a></p>
+  <header class="scene-head">
+    <h1>Bernie's <em>world</em></h1>
+    <p class="sub" id="scene-sub">Loading…</p>
+  </header>
+
+  <section class="card scene-card">
+    <canvas id="scene" width="256" height="112" role="img" aria-label="Bernie the bison training outdoors"></canvas>
+    <p class="scene-caption" id="scene-caption"></p>
+  </section>
+
+  <section class="card scene-controls" aria-label="Scene settings">
+    <div class="ctl"><small>Season</small><div class="seg" id="ctl-season" role="group" aria-label="Season"></div></div>
+    <div class="ctl"><small>Time of day</small><div class="seg" id="ctl-time" role="group" aria-label="Time of day"></div></div>
+    <div class="ctl"><small>Activity</small><div class="seg" id="ctl-action" role="group" aria-label="Activity"></div></div>
+    <div class="ctl"><small>Mood</small><div class="seg" id="ctl-mood" role="group" aria-label="Mood"></div></div>
+    <p class="hint">Auto follows today: snow at the chalet from November to March, the lake cottage from April to October, and the sky by Vancouver's daylight. Settings are kept in the page address so you can share a view.</p>
+  </section>
+</main>
+<script src="bison.js"></script>
+<script src="scene.js"></script>
+<script src="scene-page.js"></script>
+</body>
+</html>

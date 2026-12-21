@@ -338,3 +338,24 @@ a.button[aria-disabled="true"] { pointer-events: none; }
 #pvd-tabs button[aria-checked="true"] { background: var(--volt); color: #0a0a0a; }
 #pvd small.muted { font-size: 12px; }
 #pvd-flags { margin-top: 12px; }
+
+/* ---------- Bernie's world (scene.html) ---------- */
+.buddy-link { font: 700 13px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--volt); text-decoration: none; }
+.buddy-link:hover { text-decoration: underline; }
+.scene-page .back { margin: 0 0 8px; }
+.scene-page .back a { color: var(--text-secondary); text-decoration: none; font-size: 14px; }
+.scene-page .back a:hover { color: var(--text-primary); }
+.scene-head h1 { font: 800 italic 44px/1 var(--display); text-transform: uppercase; margin: 0; }
+.scene-head h1 em { color: var(--volt); font-style: inherit; }
+.scene-head { margin-bottom: 16px; }
+.scene-card { padding: 12px; }
+#scene { width: 100%; max-width: 1024px; margin: 0 auto; aspect-ratio: 256 / 112; image-rendering: pixelated; image-rendering: crisp-edges; display: block; border-radius: 10px; }
+.scene-caption { margin: 10px 4px 0; color: var(--text-secondary); font-size: 14px; }
+.scene-caption b { color: var(--text-primary); }
+.scene-controls { display: grid; gap: 14px; }
+.ctl small { display: block; font: 700 12px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font: 500 13px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.seg button:hover { border-color: var(--text-muted); }
+.seg button[aria-pressed="true"] { background: var(--volt); color: #0a0a0a; border-color: var(--volt); font-weight: 700; }
+.seg button:focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }

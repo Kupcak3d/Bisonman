@@ -123,6 +123,17 @@ them. Moods:
 | Ready | 55–74 | Standing tall, shaking out his arms |
 | Fired up | 75+ | Flexing, steam from the nostrils |
 
+### Bernie's world
+
+`scene.html` (linked under Bernie on the dashboard) puts him in a wide scene that scrolls in
+layers as he moves: mountains, forest, a house and the path, each at its own speed. From
+November to March he trains around a snowy chalet (falling snow, chimney smoke, a steaming hot
+spring for swims); from April to October around a cottage on a lake in the woods (dock, canoe,
+birds). The sky follows Vancouver's daylight (day, dusk, night with lit windows). Season, time,
+activity and mood can be changed on the page and are kept in the URL, for example
+`scene.html?season=summer&time=dusk&action=race`. Everything that could overlap him is drawn
+behind him; only weather and the strip under his feet are in front.
+
 The score blends readiness (HRV and resting HR against their 7-day baselines, sleep score,
 Body Battery) and load (acute:chronic ratio and form). Gear unlocks with the plan, while at
 least 70% of past sessions are done: swim cap in week 3 (worn in the water), aero helmet in
