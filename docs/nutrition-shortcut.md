@@ -96,8 +96,13 @@ only the newest, which already holds the whole week.
 
 - Food totals are summed per day and kept in `data/nutrition.json` in the Actions cache with
   the rest of the synced data. Nothing is committed to the repo.
-- Your latest weigh-in turns the g/kg targets into grams. The weight itself isn't published,
-  but someone could work it out from the gram targets, since the dashboard page is public.
+- Targets show in g/kg by default, because the dashboard page is public and gram targets give
+  away body weight. To show grams, set `"fuel_in_grams": true` under `athlete` in
+  `plan/plan.json`. Grams then use your latest weigh-in from Apple Health, or `athlete.weight_kg`
+  until one arrives.
+- Optional: set `athlete.height_cm` (or a `HEIGHT_CM` repo secret to keep it out of the repo). For heavier builds, per-kg guidance written for lean endurance athletes
+  overshoots, so above 120% of ideal body weight the targets use an adjusted weight: ideal
+  (Devine formula) plus 40% of the difference.
 - Daily carb target by training time that day (a hard session moves up a band):
   rest 3–4 g/kg · under 1 h 4–5 · 1–2 h 5–7 · 2–3 h 6–8 · 3 h+ 8–10. Protein 1.6–2.0 g/kg every day.
 - Sessions of 75 min or more get in-session fueling: 30–60 g carbs/h, or 60–90 g/h for 2.5 h+,

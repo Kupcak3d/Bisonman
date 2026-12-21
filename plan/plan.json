@@ -48,6 +48,9 @@
   ]
  },
  "athlete": {
+  "fuel_in_grams": true,
+  "height_cm": 185,
+  "weight_kg": 108.9,
   "races_completed": 11,
   "max_hr": 190,
   "resting_hr": 55,
