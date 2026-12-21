@@ -23,7 +23,11 @@ function render(d) {
   renderTiles(d);
   renderLegs(d);
   renderTests(d);
-  lineChart($("load-chart"), d.load, d.today);
+  loadChart($("load-chart"), d.load, d.load_forecast || [], d.today, d.plan.race.date);
+  renderPvd(d);
+  const m = (d.load_basis || {}).tss_methods || {};
+  const parts = Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`);
+  if (parts.length) $("load-hint").insertAdjacentHTML("beforeend", ` Last 6 weeks' TSS came from: ${parts.join(", ")} workouts.`);
   hoursChart($("hours-chart"), d.weeks, d.today);
   barChart($("km-chart"), d.weeks, d.today);
   renderRecovery(d);
@@ -141,6 +145,7 @@ function renderBuddy(d) {
 function badges(s) {
   const b = [];
   if (STATUS[s.status]) b.push(`<span class="badge ${s.status}">${s.status}</span>`);
+  if (s.fit) b.push(`<span class="badge ${s.fit}" title="${s.actual_min} of ${s.minutes} min">${s.fit}</span>`);
   if (s.adjusted) b.push(`<span class="badge adjusted">adjusted</span>`);
   if (s.moved) b.push(`<span class="badge adjusted">moved</span>`);
   return b.join(" ");
@@ -162,7 +167,8 @@ function renderToday(d) {
     <div>${sportTag(s)} ${badges(s)}</div>
     <p class="today-title">${sessionTitle(s)}</p>
     ${s.original_title ? `<p class="was">${esc(s.original_title)}</p>` : ""}
-    <p class="sub">${sessionMeta(s)}${sessionMeta(s) ? " · " : ""}${esc(s.phase)}</p>
+    <p class="sub">${sessionMeta(s)}${sessionMeta(s) ? " · " : ""}${s.planned_tss ? `${s.planned_tss} TSS · ` : ""}${esc(s.phase)}${
+      s.actual_min != null ? ` · <b>did ${s.actual_min} min${s.actual_km ? `, ${s.actual_km} km` : ""}</b>` : ""}</p>
     ${s.notes.length ? `<ul class="notes">${s.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div>`).join("");
 }
 
@@ -173,7 +179,7 @@ function dayRows(list) {
     <span class="what">${ss.map((s) => `<span class="line">${sportTag(s)} ${sessionTitle(s)} ${badges(s)}
       ${s.original_title ? `<small class="was">${esc(s.original_title)}</small>` : ""}
       ${(s.notes || []).map((n) => `<small>${esc(n)}</small>`).join("")}
-      ${s.actual_pace ? `<small>Ran ${s.actual_pace}/km</small>` : ""}</span>`).join("")}</span></li>`).join("");
+      ${s.actual_min != null ? `<small>Did ${s.actual_min} of ${s.minutes} min${s.actual_km ? `, ${s.actual_km} km` : ""}${s.actual_pace ? ` @ ${s.actual_pace}/km` : ""}</small>` : ""}</span>`).join("")}</span></li>`).join("");
 }
 
 function renderUpcoming(d) {
@@ -189,7 +195,7 @@ function renderTiles(d) {
   const fmtDelta = `${delta <= 0 ? "−" : "+"}${Math.floor(Math.abs(delta) / 60)}:${String(Math.abs(delta) % 60).padStart(2, "0")}`;
   const tiles = [
     ["Projected finish", p.total, `<span class="${delta < 0 ? "fast" : delta === 0 ? "ok" : "bad"}">${fmtDelta}</span> vs ${p.target} · run ${p.run_pace}/km`],
-    ["Form", l.tsb ?? "–", l.tsb == null ? "" : l.tsb < -20 ? "Heavy fatigue" : l.tsb < -5 ? "Training hard (normal)" : "Fresh"],
+    ["Form", l.tsb == null ? "–" : (l.tsb > 0 ? "+" : "") + Math.round(l.tsb), l.tsb == null ? "" : `${l.tsb < -30 ? "Overreaching" : l.tsb < -10 ? "Training hard (normal)" : l.tsb < 5 ? "Steady" : "Fresh"} · fitness ${Math.round(l.ctl)} TSS/day`],
     ["Load ratio", l.acwr ?? "–", "Acute:chronic. Aim 0.8–1.3"],
     ["Readiness", w.readiness ?? "–", w.date ? `<span title="0–100 from HRV and resting HR vs your 7-day normal, sleep score and Body Battery">HRV ${w.hrv ?? "–"} · sleep ${w.sleep_score ?? "–"} · RHR ${w.resting_hr ?? "–"}</span>` : "Connect Garmin"],
     vo2Tile(d.vo2max || [], d.repo),
@@ -255,21 +261,36 @@ function niceStep(raw) {
   return [1, 2, 5, 10].map((m) => m * p).find((s) => s >= raw) || p * 10;
 }
 
-function lineChart(el, rows, today) {
-  if (!rows.length || rows.every((r) => !r.ctl && !r.atl)) { el.innerHTML = `<p class="hint">No activity data yet.</p>`; return; }
-  const w = 520, h = 220, pad = { l: 34, r: 56, t: 10, b: 22 };
-  const max = niceStep(Math.max(...rows.map((r) => Math.max(r.ctl, r.atl))) / 4) * 4;
-  const x = (i) => pad.l + (i / (rows.length - 1)) * (w - pad.l - pad.r);
-  const y = (v) => h - pad.b - (v / max) * (h - pad.t - pad.b);
-  const path = (k) => rows.map((r, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`).join("");
+function loadChart(el, past, future, today, raceDay) {
+  if (!past.length || past.every((r) => !r.ctl && !r.atl)) { el.innerHTML = `<p class="hint">No activity data yet.</p>`; return; }
+  const rows = [...past, ...future.filter((r) => r.date > today)];
+  const split = past.length - 1;
+  const w = 1040, h = 260, pad = { l: 34, r: 64, t: 10, b: 22 };
+  const hi = niceStep(Math.max(...rows.map((r) => Math.max(r.ctl, r.atl))) / 4) * 4;
+  const lo = Math.min(0, Math.floor(Math.min(...rows.map((r) => r.tsb)) / 10) * 10);
   const last = rows.length - 1;
-  const ticks = rows.map((r, i) => (i % 14 === 0 ? `<text x="${x(i)}" y="${h - 6}" text-anchor="middle">${shortDate(r.date).slice(4)}</text>` : "")).join("");
-  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Fitness and fatigue, last 8 weeks">
-    ${axisY(max, h, pad, w)}${ticks}
-    <path d="${path("ctl")}" fill="none" stroke="var(--series-1)" stroke-width="2"/>
-    <path d="${path("atl")}" fill="none" stroke="var(--series-2)" stroke-width="2"/>
-    <text x="${x(last) + 6}" y="${y(rows[last].ctl) + 4}">Fitness</text>
-    <text x="${x(last) + 6}" y="${y(rows[last].atl) + 4}">Fatigue</text>
+  const x = (i) => pad.l + (i / last) * (w - pad.l - pad.r);
+  const y = (v) => h - pad.b - ((v - lo) / (hi - lo)) * (h - pad.t - pad.b);
+  const path = (k, from, to) => rows.slice(from, to + 1).map((r, j) => `${j ? "L" : "M"}${x(from + j).toFixed(1)},${y(r[k]).toFixed(1)}`).join("");
+  const series = (k, color, width) =>
+    `<path d="${path(k, 0, split)}" fill="none" stroke="${color}" stroke-width="${width}"/>` +
+    (last > split ? `<path d="${path(k, split, last)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="4 4" opacity=".7"/>` : "");
+  let grid = "";
+  const step = niceStep((hi - lo) / 5);
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
+    grid += `<line class="gridline${v === 0 ? " zero" : ""}" x1="${pad.l}" x2="${w - pad.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  }
+  const ticks = rows.map((r, i) => (parseDate(r.date).getDate() === 1 ? `<text x="${x(i)}" y="${h - 6}" text-anchor="middle">${parseDate(r.date).toLocaleString("en", { month: "short" })}</text>` : "")).join("");
+  const raceI = rows.findIndex((r) => r.date === raceDay);
+  const end = rows[last];
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Fitness, fatigue and form, with a forecast to race day">
+    ${grid}${ticks}
+    <line class="today-line" x1="${x(split)}" x2="${x(split)}" y1="${pad.t}" y2="${h - pad.b}"/>
+    <text x="${x(split)}" y="${pad.t + 10}" text-anchor="middle" class="mark">Today</text>
+    ${raceI >= 0 ? `<line class="today-line" x1="${x(raceI)}" x2="${x(raceI)}" y1="${pad.t}" y2="${h - pad.b}"/>` : ""}
+    ${series("tsb", "var(--form)", 1.5)}${series("ctl", "var(--series-1)", 2)}${series("atl", "var(--series-2)", 2)}
+    <text x="${x(last) + 6}" y="${y(end.ctl) + 4}">Fitness ${Math.round(end.ctl)}</text>
+    <text x="${x(last) + 6}" y="${y(end.tsb) + 4}">Form ${end.tsb > 0 ? "+" : ""}${Math.round(end.tsb)}</text>
     <line id="xh" class="today-line" y1="${pad.t}" y2="${h - pad.b}" visibility="hidden"/>
     <rect x="${pad.l}" y="0" width="${w - pad.l - pad.r}" height="${h}" fill="transparent"/>
   </svg>`;
@@ -280,9 +301,65 @@ function lineChart(el, rows, today) {
     const i = Math.max(0, Math.min(last, Math.round(((px - pad.l) / (w - pad.l - pad.r)) * last)));
     const r = rows[i];
     xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
-    showTip(e, `<b>${shortDate(r.date)}</b><br>Fitness ${r.ctl} · Fatigue ${r.atl}<br>Form ${r.tsb} · Load that day ${r.load}`);
+    showTip(e, `<b>${shortDate(r.date)}</b>${i > split ? " (planned)" : ""}<br>Fitness ${r.ctl} · Fatigue ${r.atl}<br>Form ${r.tsb} · TSS that day ${Math.round(r.load)}`);
   });
   svg.addEventListener("pointerleave", () => { hideTip(); xh.setAttribute("visibility", "hidden"); });
+  const race = future.find((r) => r.date === raceDay);
+  if (race) {
+    $("load-hint").innerHTML += ` Plan as written puts you on the start line at fitness <b>${Math.round(race.ctl)}</b>, form <b>${race.tsb > 0 ? "+" : ""}${Math.round(race.tsb)}</b>.`;
+  }
+}
+
+// ---------- planned vs done ----------
+
+const SPORT_ORDER = ["swim", "bike", "run", "strength"];
+
+function renderPvd(d) {
+  const weeks = d.weeks.filter((w) => w.compliance);
+  if (!weeks.length) { $("pvd").innerHTML = `<tr><td>Nothing due yet.</td></tr>`; return; }
+  const views = [];
+  const cur = weeks[weeks.length - 1];
+  views.push({ label: "This week", week: cur });
+  if (weeks.length > 1) views.push({ label: "Last week", week: weeks[weeks.length - 2] });
+  views.push({ label: "Whole block", week: null });
+  let pick = 0;
+  const tabs = $("pvd-tabs");
+  const draw = () => {
+    tabs.innerHTML = views.map((v, i) => `<button type="button" role="radio" aria-checked="${i === pick}" data-i="${i}">${v.label}</button>`).join("");
+    const v = views[pick];
+    const comp = v.week ? v.week.compliance : d.compliance;
+    const ph = v.week ? v.week.planned_h : sumH(weeks.map((w) => w.planned_h));
+    const ah = v.week ? v.week.actual_h : sumH(weeks.map((w) => w.actual_h || {}));
+    const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
+    $("pvd").innerHTML = `<tr><th>Sport</th><th class="num">Sessions</th><th class="num">Hours</th><th>Flags</th></tr>` +
+      SPORT_ORDER.map((sp) => {
+        const c = comp[sp];
+        if (!c || !c.due) return "";
+        const p = pct(c.done, c.due);
+        const flags = [c.missed ? `<span class="bad">${c.missed} missed</span>` : "", c.short ? `<span class="warn">${c.short} short</span>` : "",
+          c.over ? `<span class="fast">${c.over} over</span>` : ""].filter(Boolean).join(" · ") || `<span class="ok">all done</span>`;
+        const hours = sp === "strength" ? "" : `${(ah[sp] || 0).toFixed(1)} / ${(ph[sp] || 0).toFixed(1)}`;
+        return `<tr><td>${sportTag({ sport: sp })}</td><td class="num">${c.done}/${c.due} <small class="muted">${p}%</small></td><td class="num">${hours}</td><td>${flags}</td></tr>`;
+      }).join("") +
+      (v.week ? `<tr class="total"><td><b>TSS</b></td><td></td><td class="num">${v.week.actual_tss ?? "–"} / ${v.week.planned_tss}</td><td class="muted">done / planned for the week</td></tr>` : "");
+    const lo = v.week ? v.week.start : "", hi = v.week ? addDays(v.week.start, 6) : d.today;
+    const flagged = d.sessions.filter((s) => s.date >= lo && s.date <= hi && (s.fit || s.status === "missed"))
+      .slice(v.week ? 0 : -8).reverse();
+    const extra = (v.week ? v.week.extra : weeks.flatMap((w) => w.extra || []).slice(-5)) || [];
+    $("pvd-flags").innerHTML = [
+      ...flagged.map((s) => `<li><b>${shortDate(s.date)}:</b> ${sportTag(s)} ${esc(s.title)}<small>${
+        s.status === "missed" ? "Missed" : `${s.fit === "short" ? "Short" : "Over"}: ${s.actual_min} of ${s.minutes} min`}${s.actual_km ? ` · ${s.actual_km} of ${s.run_km} km` : ""}</small></li>`),
+      ...extra.map((a) => `<li><b>${shortDate(a.date)}:</b> ${sportTag({ sport: a.sport })} ${esc(a.name || "Workout")}<small>Not in the plan · ${a.minutes} min</small></li>`),
+    ].join("") || (v.week ? `<li>Nothing missed, short or over.</li>` : "");
+  };
+  tabs.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { pick = +b.dataset.i; draw(); } });
+  draw();
+}
+
+function sumH(list) {
+  const out = { swim: 0, bike: 0, run: 0 };
+  list.forEach((h) => { for (const k in out) out[k] += h[k] || 0; });
+  return out;
 }
 
 function barChart(el, weeks, today) {

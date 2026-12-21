@@ -1,4 +1,7 @@
-"""Training load: per-activity load, fitness/fatigue curves and acute:chronic ratio."""
+"""Training load curves: fitness (CTL), fatigue (ATL), form (TSB) and acute:chronic ratio.
+
+The daily loads are TSS (see tss.py). activity_load is the older TRIMP estimate, kept
+for reference and tests."""
 import math
 from collections import defaultdict
 from datetime import date, timedelta
@@ -42,5 +45,24 @@ def series(by_day, start, end):
         rows.append({"date": d.isoformat(), "load": round(load, 1), "atl": round(atl, 1),
                      "ctl": round(ctl, 1), "tsb": round(tsb, 1),
                      "acwr": round(acute / chronic, 2) if chronic > 0 else None})
+        d += timedelta(days=1)
+    return rows
+
+
+KA, KC = 1 - math.exp(-1 / 7), 1 - math.exp(-1 / 42)
+
+
+def forecast(last, planned_by_day, start, end):
+    """Carry fitness and fatigue forward from `last` (a series row) through the planned
+    daily TSS, from `start` to `end`. Assumes every planned session is done as written."""
+    atl, ctl = last["atl"], last["ctl"]
+    rows, d = [], start
+    while d <= end:
+        load = planned_by_day.get(d.isoformat(), 0.0)
+        tsb = ctl - atl
+        atl += (load - atl) * KA
+        ctl += (load - ctl) * KC
+        rows.append({"date": d.isoformat(), "load": round(load, 1), "atl": round(atl, 1),
+                     "ctl": round(ctl, 1), "tsb": round(tsb, 1)})
         d += timedelta(days=1)
     return rows
