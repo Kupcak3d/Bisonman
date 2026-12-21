@@ -372,3 +372,6 @@ details.scene-controls > summary::before { content: "▸"; color: var(--text-mut
 details.scene-controls[open] > summary::before { transform: rotate(90deg); }
 details.scene-controls > summary small { color: var(--text-muted); font-weight: 400; }
 details.scene-controls > .ctl, details.scene-controls > .hint { margin-top: 14px; }
+#fuel-chart text.v, #w-fuel-chart text.v { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
+#fuel-chart text.g, #w-fuel-chart text.g { fill: var(--text-muted); font-size: 10px; }
+#fuel-chart text.d.now, #w-fuel-chart text.d.now { fill: var(--text-primary); font-weight: 600; }
