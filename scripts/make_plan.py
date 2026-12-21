@@ -254,6 +254,7 @@ def main():
             ],
         },
         "athlete": old.get("athlete") or {
+            "races_completed": 11,
             "max_hr": 190,
             "resting_hr": 55,
             "guesses": {"run_5k": "25:00", "ftp": None, "css": None,

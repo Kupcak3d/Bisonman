@@ -48,6 +48,7 @@
   ]
  },
  "athlete": {
+  "races_completed": 11,
   "max_hr": 190,
   "resting_hr": 55,
   "guesses": {

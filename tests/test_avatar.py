@@ -39,3 +39,7 @@ def test_no_data_defaults_to_ready():
     a = bison("2027-03-17")
     assert a["mood"] == "ready" and a["score"] is None
     assert any("No Garmin data" in line for line in a["lines"])
+
+
+def test_medals_count_past_races():
+    assert bison("2026-12-21")["medals"] == PLAN["athlete"]["races_completed"] == 11

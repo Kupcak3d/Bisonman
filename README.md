@@ -129,7 +129,7 @@ them. Moods:
 layers as he moves: mountains, forest, a house and the path, each at its own speed. From
 November to March he trains around a snowy chalet (falling snow, chimney smoke, a steaming hot
 spring for swims); from April to October around a cottage on a lake in the woods (dock, canoe,
-birds). On rest days he's indoors instead, asleep or reading in his recliner by a log fire, with the season showing through the window. The sky follows Vancouver's daylight (day, dusk, night with lit windows). Season, time,
+birds). On rest days he's indoors instead, asleep or reading in his recliner by a log fire, with the season showing through the window. A case on the wall holds one medal per race finished: `athlete.races_completed` in `plan/plan.json` (11 now), plus the 70.3 once its race session is done. The sky follows Vancouver's daylight (day, dusk, night with lit windows). Season, time,
 activity and mood can be changed on the page and are kept in the URL, for example
 `scene.html?season=summer&time=dusk&action=race`. Everything that could overlap him is drawn
 behind him; only weather and the strip under his feet are in front.
