@@ -2,8 +2,9 @@ name: Update dashboard
 
 on:
   schedule:
-    - cron: "0 12 * * *"   # ~4–5am Vancouver, after Garmin has your overnight data
-    - cron: "0 3 * * *"    # ~7–8pm Vancouver, picks up the day's workout
+    # Hourly, 6am–10pm Toronto time in both winter (UTC-5) and summer (UTC-4):
+    # 10:00–03:00 UTC. That's 5am–10pm in winter and 6am–11pm in summer.
+    - cron: "5 0-3,10-23 * * *"
   issues:
     types: [opened, edited, closed]
   push:
