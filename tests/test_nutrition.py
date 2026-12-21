@@ -92,3 +92,9 @@ def test_bracketed_tokens_and_plain_dates_parse():
     rows = n.parse_samples(text)
     assert [(k, d, v) for k, d, _, v in rows] == [
         ("kcal", "2026-12-21", 540), ("protein_g", "2026-12-21", 63), ("carbs_g", "2026-12-21", 80)]
+
+
+def test_kcal_goal_follows_macros_unless_fixed():
+    row = {"carbs_g": [400, 560], "protein_g": [130, 160]}
+    assert n.kcal_goal(row, 80) == round((4 * 480 + 4 * 145 + 9 * 80) / 50) * 50
+    assert n.kcal_goal(row, 80, fixed=2900) == 2900
