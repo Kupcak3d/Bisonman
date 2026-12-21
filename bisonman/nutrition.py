@@ -38,6 +38,7 @@ CARB_BANDS = [
     (180, 8, 10),   # 3+ hours: long ride, brick, rehearsal
 ]
 PROTEIN_G_KG = (1.6, 2.0)
+FAT_G_KG = 1.0  # for the calorie goal: fat at ~1 g/kg on top of the carb and protein goals
 KCAL_PER_KJ = 1 / 4.184
 KG_PER_LB = 0.45359237
 
@@ -188,6 +189,15 @@ def ingest(event_path, file=FILE):
 
 # ---------- summary for the dashboard ----------
 
+def kcal_goal(row, w, fixed=None):
+    """A day's calorie goal. A fixed athlete.kcal_goal wins; otherwise it's built from the
+    macro goals so the three agree: 4 kcal/g for the middle of the carb and protein
+    ranges, plus 9 kcal/g for fat at FAT_G_KG per kg."""
+    if fixed:
+        return int(fixed)
+    mid = lambda r: (r[0] + r[1]) / 2
+    return round((4 * mid(row["carbs_g"]) + 4 * mid(row["protein_g"]) + 9 * FAT_G_KG * w) / 50) * 50
+
 def reference_weight(kg, height_cm):
     """The weight that g/kg targets multiply. For a heavier build, per-kg guidance
     (written for lean endurance athletes) overshoots, so above 120% of ideal body
@@ -237,6 +247,7 @@ def summary(store, sessions, activities, plan, today, back=14, ahead=7):
         if w:
             row["carbs_g"] = [round(lo * w / 10) * 10, round(hi * w / 10) * 10]
             row["protein_g"] = [round(PROTEIN_G_KG[0] * w / 5) * 5, round(PROTEIN_G_KG[1] * w / 5) * 5]
+            row["kcal_goal"] = kcal_goal(row, w, plan["athlete"].get("kcal_goal"))
         if d in days_in and i <= 0:
             row["intake"] = days_in[d]
         rows.append(row)
