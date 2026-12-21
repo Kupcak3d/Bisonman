@@ -1,0 +1,32 @@
+name: Log a test
+description: Record a 5 km, FTP or swim CSS test. Every pace and wattage in the plan updates from it.
+title: "Test"
+labels: [test-log]
+body:
+  - type: dropdown
+    id: test
+    attributes:
+      label: Test
+      options: [5 km run, Bike FTP, Swim CSS]
+    validations:
+      required: true
+  - type: input
+    id: result
+    attributes:
+      label: Result
+      description: |
+        5 km run: your time, e.g. 23:40.
+        Bike FTP: watts, e.g. 245 (95% of your 20-minute average).
+        Swim CSS: your 400 m and 200 m times, e.g. 7:20 / 3:25, or your CSS pace per 100 m, e.g. 1:58.
+      placeholder: "23:40"
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date
+      description: YYYY-MM-DD. Leave blank for today.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
