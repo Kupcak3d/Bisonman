@@ -363,4 +363,12 @@ a.button[aria-disabled="true"] { pointer-events: none; }
 .fuel { color: var(--text-secondary); font-size: 13px; margin: 4px 0 0; }
 small.fuel { display: block; }
 #fuel-chart { margin-bottom: 14px; }
-#fuel tr.now td { background: rgba(232, 255, 58, .04); }
+#fuel tr.now td, #w-fuel tr.now td { background: rgba(232, 255, 58, .04); }
+.fuel-totals { font-size: 15px; margin: 0 0 12px; color: var(--text-secondary); }
+.fuel-totals b { color: var(--text-primary); font-size: 18px; }
+details.scene-controls > summary { cursor: pointer; list-style: none; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+details.scene-controls > summary::-webkit-details-marker { display: none; }
+details.scene-controls > summary::before { content: "▸"; color: var(--text-muted); transition: transform .15s; display: inline-block; }
+details.scene-controls[open] > summary::before { transform: rotate(90deg); }
+details.scene-controls > summary small { color: var(--text-muted); font-weight: 400; }
+details.scene-controls > .ctl, details.scene-controls > .hint { margin-top: 14px; }

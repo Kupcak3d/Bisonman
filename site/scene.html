@@ -23,13 +23,27 @@
     <p class="scene-caption" id="scene-caption"></p>
   </section>
 
-  <section class="card scene-controls" aria-label="Scene settings">
+  <section class="grid two">
+    <article class="card">
+      <h2>Today's workout</h2>
+      <div id="w-today"></div>
+    </article>
+    <article class="card">
+      <h2>Fueling</h2>
+      <div id="w-eaten"></div>
+      <div class="legend"><span class="key s1 dim"></span>Carb target <span class="key s1"></span>Carbs <span class="key sw"></span>Protein</div>
+      <div class="chart" id="w-fuel-chart"></div>
+    </article>
+  </section>
+
+  <details class="card scene-controls">
+    <summary>Scene settings <small>season, time, activity, mood</small></summary>
     <div class="ctl"><small>Season</small><div class="seg" id="ctl-season" role="group" aria-label="Season"></div></div>
     <div class="ctl"><small>Time of day</small><div class="seg" id="ctl-time" role="group" aria-label="Time of day"></div></div>
     <div class="ctl"><small>Activity</small><div class="seg" id="ctl-action" role="group" aria-label="Activity"></div></div>
     <div class="ctl"><small>Mood</small><div class="seg" id="ctl-mood" role="group" aria-label="Mood"></div></div>
     <p class="hint">Auto follows today: snow at the chalet from November to March, the lake cottage from April to October, and the sky by Vancouver's daylight. Settings are kept in the page address so you can share a view.</p>
-  </section>
+  </details>
 </main>
 <script src="bison.js"></script>
 <script src="scene.js"></script>
