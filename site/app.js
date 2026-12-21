@@ -127,7 +127,7 @@ function renderBuddy(d) {
     (a.readiness_score != null ? ` · readiness ${a.readiness_score}` : "") + (a.load_score != null ? ` · load ${a.load_score}` : "");
   $("buddy-today").innerHTML = `<b>${ACTION_LABEL[action]}</b>${action === a.action && !["rest", "race"].includes(action) ? ` · ${esc(a.session)}` : ""}`;
   $("gear").innerHTML = a.gear.map((g) => `<li class="${g.earned ? "earned" : ""}" title="${esc(g.note)}">${g.earned ? "✓ " : ""}${esc(g.name)}</li>`).join("");
-  $("buddy-canvas").setAttribute("aria-label", `Bison avatar: ${MOOD_LABEL[mood]}, ${ACTION_LABEL[action]}`);
+  $("buddy-canvas").setAttribute("aria-label", `Bernie the bison: ${MOOD_LABEL[mood]}, ${ACTION_LABEL[action]}`);
 
   const preview = mood !== a.mood || action !== a.action;
   const lines = preview ? [`Preview: ${MOOD_LABEL[mood].toLowerCase()}, ${ACTION_LABEL[action].toLowerCase()}. Remove ?mood / ?action from the URL to see today.`] : a.lines;

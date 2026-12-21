@@ -141,6 +141,9 @@
   }
 
   const px = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) col[y * W + x] = c; };
+  // Paint only over pixels of the given parts, so eyes and the bib number never show
+  // through an arm or a prop that passes in front of them.
+  const pxOn = (x, y, c, ids) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H && ids.has(grp[y * W + x])) col[y * W + x] = c; };
   const pxEmpty = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H && !col[y * W + x]) col[y * W + x] = c; };
 
   // ---------- geometry ----------
@@ -235,8 +238,19 @@
     // beard hanging under the chin
     const sway = Math.sin(p.t * 5) * bounce * 0.8;
     poly([at([-1, 5]), at([8, 7]), at([6 + sway, 11]), at([3.5 + sway, 16]), at([1 + sway, 11])], C.woolTip.base, "beard");
-    // woolly topknot
-    [[-4, -5.5, 3.5], [-1, -6.5, 4.5], [2, -6, 3.5], [-6.5, -3, 3]].forEach(([x, y, len], i) => {
+    // woolly topknot, flattened under a cap or helmet
+    const hat = gear.cap || gear.helmet;
+    if (gear.cap) {
+      ellipse(...at([-2, -5]), 6.5, 4, A, C.blue, "cap");
+      capsule(at([-1, -1.5]), at([6, -1.5]), 1.2, 1.2, C.blueLight, "goggles");
+    }
+    if (gear.helmet) {
+      // aero helmet: rounded shell with a short tail that stays clear of the hump
+      poly([at([-4, -9]), at([4, -8]), at([7, -3]), at([-6, -2]), at([-11, -1]), at([-10, -5])], C.white.base, "helmet");
+      ellipse(...at([0, -5]), 7, 4.5, A, C.white, "helmet");
+      capsule(at([2, -6]), at([6, -3]), 1, 1, C.blue, "visor");
+    }
+    if (!hat) [[-4, -5.5, 3.5], [-1, -6.5, 4.5], [2, -6, 3.5], [-6.5, -3, 3]].forEach(([x, y, len], i) => {
       const base = at([x, y]);
       const dir = rot([x * 0.4, -1], A), n = Math.hypot(...dir), d = [dir[0] / n, dir[1] / n];
       const perp = [-d[1] * 2.2, d[0] * 2.2];
@@ -244,17 +258,6 @@
       poly([add(base, perp), add(base, mul(perp, -1)), add(base, mul(d, l))], i % 2 ? C.woolTip.base : C.wool.base, "head");
     });
     hornChain([at([2, -3]), at([6, -4.5]), at([7.5, -8]), at([6, -10.5])], "hornF");
-    if (gear.cap) {
-      // swim cap pulled over the topknot, horns poking through
-      ellipse(...at([-2, -5]), 6.5, 4, A, C.blue, "cap");
-      capsule(at([-1, -1.5]), at([6, -1.5]), 1.2, 1.2, C.blueLight, "goggles");
-    }
-    if (gear.helmet) {
-      // aero helmet: rounded shell with a long tail behind
-      poly([at([-4, -9]), at([4, -8]), at([7, -3]), at([-6, -2]), at([-15, 1]), at([-12, -4])], C.white.base, "helmet");
-      ellipse(...at([0, -5]), 7, 4.5, A, C.white, "helmet");
-      capsule(at([2, -6]), at([6, -3]), 1, 1, C.blue, "visor");
-    }
   }
 
   function hornChain(pts, group) {
@@ -263,6 +266,8 @@
   }
 
   function face(sk, p) {
+    const ids = new Set(["head", "face", "beard", "goggles"].map(gid));
+    const px = (x, y, c) => pxOn(x, y, c, ids);
     const h = sk.head, A = sk.headAng, at = (v) => add(h, rot(v, A));
     const e = at([4, -0.5]);
     const ex = Math.round(e[0]), ey = Math.round(e[1]);
@@ -288,10 +293,12 @@
     }
   }
 
+  const BIB = new Set();
   function bibNumber(sk) {
+    BIB.add(gid("bib"));
     const o = add(add(sk.hip, mul(sk.u, 9)), rot([1.5, -2], sk.lean));
     ["#.###", "#.#.#", "#.###", "#...#", "#.###"].forEach((row, j) =>
-      [...row].forEach((ch, i) => { if (ch === "#") px(o[0] + i, o[1] + j, PUPIL); }));
+      [...row].forEach((ch, i) => { if (ch === "#") pxOn(o[0] + i, o[1] + j, PUPIL, BIB); }));
   }
 
   function body(sk, p, gear) {
@@ -343,9 +350,11 @@
     body(sk, p, gear);
     leg(sk.hipF, sk.knF, sk.ftF, C.fur, "F");
     loin(sk, p);
+    // Swimming, the near arm recovers beside the head: draw it behind so it never crosses the face.
+    if (p.armsBehindHead) arm(sk.shF, sk.elF, sk.haF, C.fur, "F", gear, p.flex);
     head(sk, p, gear);
     if (p.propMid) p.propMid(sk);
-    arm(sk.shF, sk.elF, sk.haF, C.fur, "F", gear, p.flex);
+    if (!p.armsBehindHead) arm(sk.shF, sk.elF, sk.haF, C.fur, "F", gear, p.flex);
     if (p.propFront) p.propFront(sk);
     return sk;
   }
@@ -551,74 +560,98 @@
 
   // Freestyle, side on: lying flat at the surface, arms windmilling, small kick.
   const WATER = 58;
+  // Hand path for one freestyle stroke, relative to the shoulder: enter ahead of the
+  // muzzle, pull under the body, exit at the hip, then a high-elbow recovery over
+  // the hump. Each point carries the elbow's bend direction.
+  const STROKE = [
+    [0.00, { h: [14, 2], e: [0, 1] }],     // entry
+    [0.15, { h: [11, 9], e: [0, 1] }],     // catch
+    [0.35, { h: [1, 11], e: [0, 1] }],     // pull
+    [0.52, { h: [-10, 7], e: [0, 1] }],    // push
+    [0.62, { h: [-12, 0], e: [0, -1] }],   // exit
+    [0.80, { h: [-5, -10], e: [0, -1] }],  // recovery, elbow high
+    [0.92, { h: [6, -9], e: [0, -1] }],
+    [1.00, { h: [14, 2], e: [0, 1] }],
+  ];
+
   function swim(t, mood) {
     const sp = SPEED[mood];
-    const ph = t * 1.1 * sp * Math.PI * 2;
+    const cyc = t * 0.55 * sp;                                // one cycle = both arms
+    const ph = cyc % 1;
     const p = base(mood, t);
-    p.lean = 1.5;
-    p.hip = [X0 - 6, WATER - 2 + Math.sin(ph * 2) * 0.4];
-    const breathe = Math.sin(ph / 2) > 0.75;                 // every other stroke cycle
-    p.tilt = breathe ? -1.25 : -0.85;
-    p.mouth = breathe ? "pant" : "";
-    const kick = Math.sin(ph * 3) * 2;
-    p.footF = [X0 - 24, WATER + kick];
-    p.footB = [X0 - 24, WATER - kick];
+    p.lean = 1.38;                                            // head up a touch, legs trailing low
+    p.hip = [X0 - 7, WATER + 2 + Math.sin(cyc * Math.PI * 4) * 0.4];
+    // breathe to the side every other cycle: a smooth head turn, mouth open at the top
+    const turn = Math.max(0, Math.sin(cyc * Math.PI)) ** 6;
+    p.tilt = -0.75 - turn * 0.45;
+    p.mouth = turn > 0.6 ? "pant" : "";
+    p.eye = turn > 0.6 || mood === "fired_up" ? p.eye : "half";
+    const kick = Math.sin(t * sp * 14) * 1.6;
+    p.footF = [X0 - 26, WATER + 4 + kick];
+    p.footB = [X0 - 26, WATER + 4 - kick];
     p.kneeF = p.kneeB = [0, 1];
     const sk = skeleton({ ...p, handF: [0, 0], handB: [0, 0] });
-    const hand = (q) => add(sk.shF, [3 + Math.cos(q) * 13, -1 + Math.sin(q) * 10]);
-    p.handF = hand(ph);
-    p.handB = hand(ph + Math.PI);
-    p.elbowF = p.elbowB = [0, -1];
+    const a = kf(STROKE, ph), b = kf(STROKE, (ph + 0.5) % 1);
+    p.handF = add(sk.shF, a.h);
+    p.handB = add(sk.shB, b.h);
+    p.elbowF = a.e;
+    p.elbowB = b.e;
+    p.armsBehindHead = true;
     p.maneBounce = 0.3;
     p.water = true;
     p.scroll = 10 * sp;
-    p.splash = [p.handF, p.handB].filter((h) => Math.abs(h[1] - WATER) < 2.5);
+    p.splash = [p.handF, p.handB, p.footF, p.footB].filter((h) => Math.abs(h[1] - WATER) < 2);
     p.fx = mood === "fired_up" ? ["sparkle"] : [];
     return p;
   }
 
-  // On the bike: wheels and frame behind him, feet on the circling pedals.
-  const BIKE = { rear: [X0 - 13, G - 8], front: [X0 + 18, G - 8], bb: [X0 + 2, G - 9], r: 8, crank: 3.5 };
+  // On the bike: wheels and frame behind him, feet locked to the circling pedals.
+  // The cranks are short and the bars high enough that his knees clear his forearms
+  // at the top of the pedal stroke.
+  const BIKE = { rear: [X0 - 13, G - 8], front: [X0 + 18, G - 8], bb: [X0 + 1, G - 11], r: 8, crank: 3 };
   function ride(t, mood, hard) {
     const sp = SPEED[mood] * (hard ? 1.3 : 1);
     const ph = t * 1.4 * sp * Math.PI * 2;
     const p = base(mood, t);
-    p.lean = (hard ? 0.95 : 0.75) + SLUMP[mood] * 0.5;
-    p.hip = [X0 - 5, G - 23 + Math.abs(Math.sin(ph)) * (hard ? 0.6 : 0.3)];
-    p.tilt = -0.5 - (hard ? 0.2 : 0) + SLUMP[mood] * 0.5;
+    p.lean = (hard ? 0.82 : 0.62) + SLUMP[mood] * 0.5;
+    p.hip = [X0 - 6, G - 24 + Math.abs(Math.sin(ph)) * (hard ? 0.5 : 0.25)];
+    p.tilt = -0.45 - (hard ? 0.25 : 0) + SLUMP[mood] * 0.5;
     const pedal = (q) => [BIKE.bb[0] + Math.cos(q) * BIKE.crank, BIKE.bb[1] + Math.sin(q) * BIKE.crank];
-    p.footF = add(pedal(ph), [-1, -1]);
-    p.footB = add(pedal(ph + Math.PI), [-1, -1]);
-    p.kneeF = p.kneeB = [1, -0.6];
-    const bars = hard ? [X0 + 17, G - 25] : [X0 + 15, G - 27];
+    p.footF = pedal(ph);
+    p.footB = pedal(ph + Math.PI);
+    p.kneeF = p.kneeB = [1, -0.4];
+    const bars = hard ? [X0 + 18, G - 30] : [X0 + 16, G - 32];
     p.handF = bars;
     p.handB = add(bars, [2, -1]);
-    p.elbowF = p.elbowB = [0, 1];
+    p.elbowF = p.elbowB = [0.3, 1];
     p.maneBounce = 0.8;
     p.scroll = (hard ? 48 : 32) * sp;
     p.fx = [...(hard ? ["speed"] : []), ...(mood === "fired_up" ? ["steam"] : []), ...(sp < 1 ? ["sweat"] : [])];
     p.bike = true;
     const spin = t * 9 * sp;
-    p.propFirst = () => {
-      wheel(BIKE.rear, spin);
-      wheel(BIKE.front, spin);
-      const seat = [X0 - 6, G - 20];
-      const head = [X0 + 13, G - 23];
-      capsule(BIKE.rear, BIKE.bb, 1, 1, C.red, "frame");          // chainstay
-      capsule(BIKE.rear, seat, 1, 1, C.red, "frame");             // seatstay
-      capsule(seat, BIKE.bb, 1.2, 1.2, C.red, "frame");           // seat tube
-      capsule(BIKE.bb, head, 1.3, 1.3, C.red, "frame");           // down tube
-      capsule([X0 - 4, G - 21], head, 1.1, 1.1, C.red, "frame");  // top tube
-      capsule(head, BIKE.front, 1, 1, C.metal, "fork");
-      capsule(head, [X0 + 18, G - 26], 0.9, 0.9, C.metal, "bars");
-      capsule([X0 - 9, G - 22], [X0 - 3, G - 22], 1.2, 1.2, C.shorts, "saddle");
-    };
+    p.propFirst = () => drawBike(0, spin);
     p.propFront = () => {
       const f = pedal(ph);
       ellipse(BIKE.bb[0], BIKE.bb[1], 2.4, 2.4, 0, C.metal, "chainring");
       capsule(BIKE.bb, f, 0.8, 0.8, C.metal, "crank");
     };
     return p;
+  }
+
+  // The bike's wheels and frame, shifted dx pixels (a parked bike sliding past).
+  function drawBike(dx, spin) {
+    const at = (v) => [v[0] + dx, v[1]];
+    wheel(at(BIKE.rear), spin);
+    wheel(at(BIKE.front), spin);
+    const seat = at([X0 - 7, G - 22]), head = at([X0 + 13, G - 25]), bb = at(BIKE.bb);
+    capsule(at(BIKE.rear), bb, 1, 1, C.red, "frame");               // chainstay
+    capsule(at(BIKE.rear), seat, 1, 1, C.red, "frame");             // seatstay
+    capsule(seat, bb, 1.2, 1.2, C.red, "frame");                    // seat tube
+    capsule(bb, head, 1.3, 1.3, C.red, "frame");                    // down tube
+    capsule(at([X0 - 5, G - 23]), head, 1.1, 1.1, C.red, "frame");  // top tube
+    capsule(head, at(BIKE.front), 1, 1, C.metal, "fork");
+    capsule(head, at([X0 + 17, G - 31]), 0.9, 0.9, C.metal, "bars");
+    capsule(at([X0 - 10, G - 23]), at([X0 - 4, G - 23]), 1.2, 1.2, C.shorts, "saddle");
   }
 
   function wheel(c, spin) {
@@ -637,30 +670,87 @@
     ellipse(c[0], c[1], 1.2, 1.2, 0, C.metal, "hub" + c[0]);
   }
 
-  // What he does on each kind of day. Workouts alternate with a mood pose so you
-  // can read both at a glance.
-  const WORKOUT = {
-    sprint: (t, m) => run(t, m, true),
-    jog: (t, m) => run(t, m, false),
-    swim,
-    ride: (t, m) => ride(t, m, false),
-    hammer: (t, m) => ride(t, m, true),
-    brick: (t, m) => ((t % 12) < 7 ? ride(t, m, false) : run(t, m, false)),
-    strength: burpee,
-    race: (t, m) => [swim, (x, mm) => ride(x, mm, true), (x, mm) => run(x, mm, false)][Math.floor(t / 4) % 3](t, m),
-    rest: recliner,
-    recover: (t, m) => sitting(t, m, true),
+  // What he does on each kind of day, as a looping timeline of segments. Running and
+  // strength days alternate with a mood pose; on the bike, in the water or in the
+  // recliner he stays put and shows his mood in how he moves. Segment changes blend
+  // the skeleton over BLEND seconds instead of cutting, and strength switches only
+  // between reps so he never jumps out of a plank.
+  const BLEND = 0.5;
+  const BURPEE_PERIOD = 2.6;
+  function timeline(action, mood) {
+    const sp = SPEED[mood];
+    const jog = (t, m) => run(t, m, false);
+    switch (action) {
+      case "sprint": return [[(t, m) => run(t, m, true), 7.5], [moodPose, 3.5]];
+      case "jog": return [[jog, 7.5], [moodPose, 3.5]];
+      case "strength": return [[burpee, (3 * BURPEE_PERIOD) / sp], [moodPose, 3.5]];
+      case "swim": return [[swim, Infinity]];
+      case "ride": return [[(t, m) => ride(t, m, false), Infinity]];
+      case "hammer": return [[(t, m) => ride(t, m, true), Infinity]];
+      case "brick": return [[(t, m) => ride(t, m, false), 7], [jog, 5, both(dismount(sp), mount_(sp, 5))]];
+      case "race": return [[swim, 5], [jog, 2, both(shoreBehind(sp), mount_(sp, 2))], [(t, m) => ride(t, m, true), 5],
+        [jog, 5, both(dismount(sp), shoreAhead(sp, 5))]];
+      case "rest": return [[recliner, Infinity]];
+      case "recover": return mood === "fired_up" ? [[(t, m) => sitting(t, m, true), 7.5], [moodPose, 3.5]]
+        : [[(t, m) => sitting(t, m, true), Infinity]];
+      default: return [[jog, Infinity]];
+    }
+  }
+
+  // Segment decorations: what changes around him while he moves between sports.
+  // Running after the bike he leaves it behind (it slides off to the left); near the
+  // end of a run before the bike, it rolls in from the right for him to hop on. Out
+  // of the swim the shoreline drops behind him; before the swim the water arrives.
+  const RUN_SCROLL = 22;
+  const dismount = (sp) => (p, lt) => {
+    const dx = -(6 + RUN_SCROLL * sp * lt * 1.5);
+    if (dx > -70) p.parkedBike = dx;
   };
-  const CYCLE = { work: 7.5, mood: 3.5 };
+  const mount_ = (sp, dur) => (p, lt) => {
+    const left = dur - lt;
+    if (left < 1.6) p.parkedBike = RUN_SCROLL * sp * left * 1.5;
+  };
+  const shoreBehind = (sp) => (p, lt) => { p.water = true; p.waterLevel = G - 7; p.waterTo = X0 - 10 - RUN_SCROLL * sp * lt; };
+  const shoreAhead = (sp, dur) => (p, lt) => {
+    const left = dur - lt;
+    if (left < 1.8) { p.water = true; p.waterLevel = G - 7; p.waterFrom = X0 + 6 + RUN_SCROLL * sp * left; }
+  };
+  const both = (f, g) => (p, lt) => { f(p, lt); g(p, lt); };
+
+  const POLES = { elbowF: [-1, 0.6], elbowB: [-1, 0.6], kneeF: [1, -0.2], kneeB: [1, -0.2] };
+  const SKELETON_KEYS = ["hip", "lean", "tilt", "footF", "footB", "handF", "handB", "elbowF", "elbowB",
+    "kneeF", "kneeB", "puff", "flex", "maneBounce"];
+
+  // Pose A fading into pose B: joints interpolate, everything else (props, face,
+  // effects) belongs to whichever pose is nearer.
+  function blend(A, B, w) {
+    const out = { ...(w < 0.5 ? A : B) };
+    for (const k of SKELETON_KEYS) {
+      const a = A[k] ?? POLES[k] ?? (k === "hip" || k.startsWith("foot") || k.startsWith("hand") ? null : 0);
+      const b = B[k] ?? POLES[k] ?? (k === "hip" || k.startsWith("foot") || k.startsWith("hand") ? null : 0);
+      if (a == null || b == null) continue;
+      out[k] = Array.isArray(a) ? lerp2(a, b, w) : lerp(a, b, w);
+    }
+    return out;
+  }
 
   function poseAt(t, state) {
-    const work = WORKOUT[state.action] || WORKOUT.jog;
-    if (state.only === "work") return work(t, state.mood);
     if (state.only === "mood") return moodPose(t, state.mood);
-    const c = t % (CYCLE.work + CYCLE.mood);
-    if (c < CYCLE.work) return work(t, state.mood);
-    if (state.action === "rest" || (state.action === "recover" && state.mood !== "fired_up")) return work(t, state.mood);
-    return moodPose(t, state.mood);
+    let segs = timeline(state.action, state.mood);
+    if (state.only === "work") segs = segs.filter(([fn]) => fn !== moodPose);
+    if (segs.length === 1 || segs.some(([, d]) => d === Infinity)) return segs[0][0](t, state.mood);
+    const total = segs.reduce((s, [, d]) => s + d, 0);
+    let c = t % total, i = 0;
+    while (c >= segs[i][1]) { c -= segs[i][1]; i++; }
+    const pose = (k, lt) => {
+      const p = segs[k][0](t, state.mood);
+      if (segs[k][2]) segs[k][2](p, lt);
+      return p;
+    };
+    const cur = pose(i, c);
+    if (c >= BLEND || t < BLEND) return cur;
+    const k = (i + segs.length - 1) % segs.length;
+    return blend(pose(k, segs[k][1] + c), cur, ease(c / BLEND));
   }
 
   // ---------- effects ----------
@@ -727,7 +817,7 @@
 
   function ground(p, t) {
     // floor ticks scroll when he is moving
-    const off = ((p.scroll || 0) * t) % 12;
+    const off = (p.travel ?? (p.scroll || 0) * t) % 12;
     for (let x = -12; x < W + 12; x += 12) {
       const gx = Math.round(x - off);
       for (let i = 0; i < 4; i++) pxEmpty(gx + i, G + 1, hex("#2c2c2c"));
@@ -739,9 +829,10 @@
   // splashes where a hand enters or leaves the water.
   const WATER_C = [0x1a, 0x4f, 0x96], CREST = hex("#9ad8ff"), FOAM = hex("#ffffff");
   function water(p, t) {
-    const off = (p.scroll || 0) * t;
-    for (let x = 0; x < W; x++) {
-      const crest = WATER + Math.round(Math.sin((x + off) * 0.35) * 0.8);
+    const off = p.travel ?? (p.scroll || 0) * t;
+    const x0 = Math.max(0, Math.round(p.waterFrom ?? 0)), x1 = Math.min(W, Math.round(p.waterTo ?? W));
+    for (let x = x0; x < x1; x++) {
+      const crest = (p.waterLevel ?? WATER) + Math.round(Math.sin((x + off) * 0.35) * 0.8);
       for (let y = crest; y < H; y++) {
         const i = y * W + x, c = col[i];
         const depth = Math.min(1, (y - crest) / 18);
@@ -775,6 +866,12 @@
   function frame(ctx, img, t, state) {
     clear();
     const p = poseAt(t, state);
+    // Ground ticks and waves move by distance travelled, so a change of speed
+    // (or stopping for a mood pose) doesn't make the floor jump.
+    if (state._t == null || t < state._t) state._travel = (p.scroll || 0) * t;
+    else state._travel += (p.scroll || 0) * (t - state._t);
+    state._t = t;
+    p.travel = state._travel;
     const gear = Object.fromEntries((state.gear || []).filter((g) => g.earned).map((g) => [g.key, true]));
     if (state.action === "race") gear.bib = true;
     if ((state.mood === "tired" || state.mood === "exhausted") && !p.water && !p.bike) gear.hoodie = true;
@@ -782,17 +879,22 @@
     if (!p.water) delete gear.cap;
     else delete gear.bib;
     if (!p.bike) delete gear.helmet;
+    if (p.parkedBike != null) {
+      // drawn first so he runs in front of it
+      const pb = p.propFirst;
+      p.propFirst = (sk) => { drawBike(p.parkedBike, 0); if (pb) pb(sk); };
+    }
     const sk = bison(p, gear);
     fxBefore(p, sk, t);
     outline();
     face(sk, p);
     if (gear.bib) bibNumber(sk);
-    if (p.water) {
-      water(p, t);
-    } else {
+    const wading = p.water && (p.waterTo != null || p.waterFrom != null);
+    if (!p.water || wading) {
       shadowUnder(sk);
       ground(p, t);
     }
+    if (p.water) water(p, t);
     fxAfter(p, sk, t);
     new Uint32Array(img.data.buffer).set(col);
     ctx.putImageData(img, 0, 0);
@@ -815,7 +917,8 @@
     return {
       set(next) { cur = { ...cur, ...next }; start = performance.now(); if (reduce) frame(ctx, img, 1.2, { ...cur, only: "mood" }); },
       stop() { cancelAnimationFrame(raf); },
-      frame: (t, s) => frame(ctx, img, t, { ...cur, ...s }),
+      // draw one frame at time t (for previews and tests); keeps the travel state between calls
+      frame: (t, s) => { if (s) Object.assign(cur, s); frame(ctx, img, t, cur); },
     };
   }
 

@@ -104,11 +104,17 @@ the whole block.
 
 Every change appears under **Why the plan changed** with its reason.
 
-## The bison
+## Bernie the bison
 
-The pixel bison acts out today's key session: swimming freestyle, riding (head down on
+Bernie, the pixel bison, acts out today's key session: swimming freestyle, riding (head down on
 interval days), running, a brick (ride then run), strength, the race (all three) or reading in
-his recliner on rest days. Then he switches to a pose that shows how recovered you are:
+his recliner on rest days. On run and strength days he switches between the session and a pose that
+shows how recovered you are; on the bike, in the water or in the recliner he stays put and
+shows it in how he moves. Changes blend over half a second instead of cutting, strength
+switches only between reps, on bricks he leaves the bike behind and it rolls back in for
+the next lap, and on race day he wades out of the swim and hops on the bike. Eyes and the bib
+number are painted only onto his face and bib, so an arm or a prop passing in front hides
+them. Moods:
 
 | Mood | Score | Looks like |
 |---|---|---|
