@@ -258,6 +258,11 @@
       const l = len + Math.sin(p.t * 6 + i) * bounce * 0.6;
       poly([add(base, perp), add(base, mul(perp, -1)), add(base, mul(d, l))], i % 2 ? C.woolTip.base : C.wool.base, "head");
     });
+    if (p.eyeMask) {
+      // sleep mask: a strap round the wool to a soft pad over the eyes
+      capsule(at([-7, 0.5]), at([2, 0.8]), 1, 1, C.hoodieBack, "maskStrap");
+      ellipse(...at([5, 1]), 4, 2.6, A, C.blueLight, "mask");
+    }
     hornChain([at([2, -3]), at([6, -4.5]), at([7.5, -8]), at([6, -10.5])], "hornF");
   }
 
@@ -272,7 +277,12 @@
     const h = sk.head, A = sk.headAng, at = (v) => add(h, rot(v, A));
     const e = at([4, -0.5]);
     const ex = Math.round(e[0]), ey = Math.round(e[1]);
-    if (p.eye === "closed") {
+    if (p.eyeMask) {
+      // a sleepy closed eye stitched on the mask
+      const mids = new Set([gid("mask")]), mk = at([4.5, 0.8]);
+      const mx = Math.round(mk[0]), my = Math.round(mk[1]);
+      [[-1, 0], [0, 1], [1, 1], [2, 0]].forEach(([dx, dy]) => pxOn(mx + dx, my + dy, C.hoodie.sh, mids));
+    } else if (p.eye === "closed") {
       px(ex - 1, ey, PUPIL); px(ex, ey, PUPIL); px(ex + 1, ey + 1, PUPIL);
     } else {
       px(ex, ey, EYE); px(ex + 1, ey, PUPIL); px(ex - 1, ey, EYE); px(ex, ey + 1, EYE); px(ex + 1, ey + 1, PUPIL);
@@ -573,6 +583,7 @@
     p.handB = [chin[0] + 2, G - 3.5];
     p.elbowF = p.elbowB = [0, 1];                             // elbows down on the floor
     p.beard = 0.2;
+    p.eyeMask = true;
     p.lying = true;
     const flick = Math.max(0, Math.sin((t % 5) * Math.PI * 1.6)) * ((t % 5) < 0.62 ? 1 : 0);
     p.propBehind = (sk) => {

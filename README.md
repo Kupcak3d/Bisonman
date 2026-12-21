@@ -108,7 +108,7 @@ Every change appears under **Why the plan changed** with its reason.
 
 Bernie, the pixel bison, acts out today's key session: swimming freestyle, riding (head down on
 interval days), running, a brick (ride then run), strength, the race (all three) or, on rest days,
-reading in his recliner (rested) or asleep on the floor like a real bison when tired: lying on his belly, legs folded under him, chin on his front hooves, tail flicking now and then. On run and strength days he switches between the session and a pose that
+reading in his recliner (rested) or asleep on the floor like a real bison when tired: lying on his belly, legs folded under him, chin on his front hooves, sleep mask on, tail flicking now and then. On run and strength days he switches between the session and a pose that
 shows how recovered you are; on the bike, in the water or in the recliner he stays put and
 shows it in how he moves. Changes blend over half a second instead of cutting, strength
 switches only between reps, on bricks he leaves the bike behind and it rolls back in for
