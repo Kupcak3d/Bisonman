@@ -1,6 +1,6 @@
 // Pixel-art bison. Every frame is rasterised from a posed skeleton into a small
 // buffer (shapes -> shading -> outlines), then scaled up with crisp pixels.
-// Bison.mount(canvas, {mood, action, gear}) starts the loop and returns {set}.
+// Bison.mount(canvas, {mood, action, gear, bare}) starts the loop and returns {set, stop, frame}.
 (() => {
   const W = 96, H = 80, G = 76;          // buffer size, ground line
   const X0 = 36;                          // where he stands
@@ -538,9 +538,8 @@
       // line of his hump and wool tufts and runs past the top of the hump, so his
       // back sinks into it instead of poking through or out over the top.
       const back = (x, k) => add(add(sk.hip, mul(sk.u, k)), rot([x, 0], sk.lean));
-      poly([back(-6, 0), back(-6, 34), back(-24, 34), back(-24, 0)], C.chairDark.base, "chairBack");
-      capsule(back(-16, 33), back(-16, 2), 8, 8, C.chair, "chairBack");
-      ellipse(...back(-16, 35), 8.5, 3.5, sk.lean, C.chair, "chairBack");
+      poly([back(-6, 0), back(-6, 33), back(-16, 33), back(-16, 0)], C.chairDark.base, "chairBack");
+      capsule(back(-11, 32), back(-11, 2), 5, 5, C.chair, "chairBack");
       capsule([chairX - 10, G - 10], [chairX + 8, G - 10], 4, 4, C.chair, "seat");
       capsule([chairX + 8, G - 11], [chairX + 21, G - 12], 2.4, 2.4, C.chair, "footrest");
       capsule([chairX - 8, G - 6], [chairX - 8, G], 1.4, 1.4, C.chairDark, "chairLeg");
@@ -840,6 +839,7 @@
       for (let y = crest; y < H; y++) {
         const i = y * W + x, c = col[i];
         const depth = Math.min(1, (y - crest) / 18);
+        if (p.bare && !c) continue;                // a scene paints its own water behind him
         const k = c ? 0.55 : 0.75 + depth * 0.2;
         const r = c & 0xff, g = (c >> 8) & 0xff, b = (c >> 16) & 0xff, a = c ? 0xff : 0xd8;
         const mix = (v, w) => Math.round(v * (1 - k) + w * k);
@@ -883,7 +883,7 @@
     if (!p.water) delete gear.cap;
     else delete gear.bib;
     if (!p.bike) delete gear.helmet;
-    if (p.parkedBike != null) {
+    if (p.parkedBike != null && !state.bare) {
       // drawn first so he runs in front of it
       const pb = p.propFirst;
       p.propFirst = (sk) => { drawBike(p.parkedBike, 0); if (pb) pb(sk); };
@@ -896,12 +896,29 @@
     const wading = p.water && (p.waterTo != null || p.waterFrom != null);
     if (!p.water || wading) {
       shadowUnder(sk);
-      ground(p, t);
+      if (!state.bare) ground(p, t);
     }
+    p.bare = state.bare;
     if (p.water) water(p, t);
     fxAfter(p, sk, t);
     new Uint32Array(img.data.buffer).set(col);
     ctx.putImageData(img, 0, 0);
+    // What a scene around him needs to line up with this frame.
+    return { travel: p.travel, water: !!p.water, waterLevel: p.waterLevel ?? WATER, waterFrom: p.waterFrom,
+      waterTo: p.waterTo, bike: !!p.bike, scroll: p.scroll || 0, parkedBike: p.parkedBike };
+  }
+
+  // Just the bike, standing still where it would be under him. A scene draws this
+  // itself when the bike is parked, so it can slide past the edge of his frame.
+  function bikeImage() {
+    clear();
+    drawBike(0, 0);
+    outline();
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const ctx = c.getContext("2d"), img = ctx.createImageData(W, H);
+    new Uint32Array(img.data.buffer).set(col);
+    ctx.putImageData(img, 0, 0);
+    return c;
   }
 
   function mount(canvas, state) {
@@ -922,9 +939,11 @@
       set(next) { cur = { ...cur, ...next }; start = performance.now(); if (reduce) frame(ctx, img, 1.2, { ...cur, only: "mood" }); },
       stop() { cancelAnimationFrame(raf); },
       // draw one frame at time t (for previews and tests); keeps the travel state between calls
-      frame: (t, s) => { if (s) Object.assign(cur, s); frame(ctx, img, t, cur); },
+      frame: (t, s) => { if (s) Object.assign(cur, s); return frame(ctx, img, t, cur); },
     };
   }
 
-  window.Bison = { mount, W, H };
+  // state.bare leaves out the floor line and the water around him, for a page that
+  // draws its own world behind him (scene.html). G is his ground line, X0 where he stands.
+  window.Bison = { mount, bikeImage, W, H, G, X0, WATER };
 })();
