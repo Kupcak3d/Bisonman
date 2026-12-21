@@ -20,6 +20,7 @@
     woolTip: ramp("#c89a64", "#93683e", "#5a3c22"),
     muzzle: ramp("#9a7a66", "#64493c", "#382820"),
     red: ramp("#e0402a", "#b01800", "#781000"),
+    bikeBlue: ramp("#7aa8ff", "#2a5fe0", "#16358a"),  // the bike frame
     horn: ramp("#c8c8d0", "#5a5a62", "#2a2a2e"),
     chair: ramp("#c86a62", "#8e3a36", "#5a2022"),
     chairDark: ramp("#7a3430", "#58221f", "#361414"),
@@ -683,11 +684,11 @@
     wheel(at(BIKE.rear), spin);
     wheel(at(BIKE.front), spin);
     const seat = at([X0 - 7, G - 22]), head = at([X0 + 13, G - 25]), bb = at(BIKE.bb);
-    capsule(at(BIKE.rear), bb, 1, 1, C.red, "frame");               // chainstay
-    capsule(at(BIKE.rear), seat, 1, 1, C.red, "frame");             // seatstay
-    capsule(seat, bb, 1.2, 1.2, C.red, "frame");                    // seat tube
-    capsule(bb, head, 1.3, 1.3, C.red, "frame");                    // down tube
-    capsule(at([X0 - 5, G - 23]), head, 1.1, 1.1, C.red, "frame");  // top tube
+    capsule(at(BIKE.rear), bb, 1, 1, C.bikeBlue, "frame");               // chainstay
+    capsule(at(BIKE.rear), seat, 1, 1, C.bikeBlue, "frame");             // seatstay
+    capsule(seat, bb, 1.2, 1.2, C.bikeBlue, "frame");                    // seat tube
+    capsule(bb, head, 1.3, 1.3, C.bikeBlue, "frame");                    // down tube
+    capsule(at([X0 - 5, G - 23]), head, 1.1, 1.1, C.bikeBlue, "frame");  // top tube
     capsule(head, at(BIKE.front), 1, 1, C.metal, "fork");
     capsule(head, at([X0 + 17, G - 31]), 0.9, 0.9, C.metal, "bars");
     capsule(at([X0 - 10, G - 23]), at([X0 - 4, G - 23]), 1.2, 1.2, C.shorts, "saddle");
