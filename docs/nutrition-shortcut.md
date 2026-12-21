@@ -37,29 +37,31 @@ for each name in the action list):
 **Turn the samples into text**
 
 5. **Repeat with Each** → item in **Samples**.
-6. Inside the repeat, add **Text** and build this line, with `|` between the parts:
+6. Inside the repeat, add **Text**. Don't type the words "Repeat Item" — each part is a blue
+   variable token you insert. Build the line like this:
+   - Tap in the text field. In the bar above the keyboard, tap **Repeat Item**. A blue
+     *Repeat Item* token appears. Tap the token and pick **Type**.
+   - Type a `|` (vertical bar).
+   - Insert **Repeat Item** again, tap it, pick **Start Date**, set *Date Format* to
+     **ISO 8601** and turn on *Include ISO 8601 Time*.
+   - Type `|`, insert **Repeat Item** → **Value**, type `|`, insert **Repeat Item** → **Unit**.
 
-   ```
-   [Repeat Item → Type]|[Repeat Item → Start Date]|[Repeat Item → Value]|[Repeat Item → Unit]
-   ```
+   Done right, it shows four blue tokens with three `|` between them, and no square brackets.
 
-   To insert each part: tap in the text field, tap **Repeat Item** in the variable bar, then tap
-   the inserted token and pick the property (Type, Start Date, Value, Unit). For **Start Date**,
-   also set *Date Format* to **ISO 8601** and turn on *Include ISO 8601 Time*.
-7. After **End Repeat**, add **Combine Text** → *Repeat Results* with **New Lines**.
+7. After **End Repeat** (and before step 8), add **Combine Text** → *Repeat Results* with **New Lines**.
 
 **Send it**
 
 8. **Get Contents of URL**
    - URL: `https://api.github.com/repos/Kupcak3d/Bisonman/dispatches`
    - Tap *Show More*. **Method:** POST
-   - **Headers** (tap *Add new header* three times):
+   - **Headers** (tap *Add new header* exactly three times; delete any empty Key/Text row, since a blank header breaks the request):
      - `Authorization` → `Bearer github_pat_…your token…`
      - `Accept` → `application/vnd.github+json`
      - `X-GitHub-Api-Version` → `2022-11-28`
    - **Request Body:** JSON, with two fields:
      - `event_type` (Text) → `nutrition`
-     - `client_payload` (Dictionary) → inside it, add `samples` (Text) → tap the field and pick the **Combined Text** variable.
+     - `client_payload` (Dictionary) → tap it (it says *0 items*), tap *Add new field* → **Text**, key `samples`, and for the value pick the **Combined Text** variable. It should then say *1 item*.
 
 Steps 7 and 8 go **after** End Repeat, not inside the loop. If they're inside, the Shortcut
 sends one request per sample and you'll see the same reply many times.
