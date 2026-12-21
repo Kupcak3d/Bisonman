@@ -64,6 +64,13 @@ results to `tests` in `plan/plan.json`:
 
 Any leg without data uses its target. These are rules of thumb, not a model of your course.
 
+## Fueling
+
+Daily carb and protein targets that rise with each day's training, and in-session carbs per hour
+for sessions of 75 min or more (shown on the session too). What you actually ate comes from
+MacroFactor through Apple Health: an iOS Shortcut sends the last 7 days each time you close
+MacroFactor. Setup: [docs/nutrition-shortcut.md](docs/nutrition-shortcut.md).
+
 ## Training load (TSS)
 
 Every workout gets a Training Stress Score, TSS = hours × IF² × 100, where IF is the effort

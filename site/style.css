@@ -359,3 +359,8 @@ a.button[aria-disabled="true"] { pointer-events: none; }
 .seg button:hover { border-color: var(--text-muted); }
 .seg button[aria-pressed="true"] { background: var(--volt); color: #0a0a0a; border-color: var(--volt); font-weight: 700; }
 .seg button:focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
+
+.fuel { color: var(--text-secondary); font-size: 13px; margin: 4px 0 0; }
+small.fuel { display: block; }
+#fuel-chart { margin-bottom: 14px; }
+#fuel tr.now td { background: rgba(232, 255, 58, .04); }
