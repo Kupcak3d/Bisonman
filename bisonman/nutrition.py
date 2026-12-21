@@ -92,19 +92,39 @@ def _number(s):
     return float(s.replace(",", ""))
 
 
+MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+
+
+def _date(when):
+    """YYYY-MM-DD from an ISO 8601 date, or from Shortcuts' default "Dec 21, 2026 at 3:52 PM"
+    / "21 Dec 2026" styles."""
+    m = re.search(r"(\d{4})-(\d{2})-(\d{2})", when)
+    if m:
+        return m.group(0)
+    m = re.search(r"([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})", when) or None
+    if m and m.group(1).lower() in MONTHS:
+        return f"{m.group(3)}-{MONTHS[m.group(1).lower()]:02d}-{int(m.group(2)):02d}"
+    m = re.search(r"(\d{1,2}) ([A-Za-z]{3})[a-z]*\.? (\d{4})", when)
+    if m and m.group(2).lower() in MONTHS:
+        return f"{m.group(3)}-{MONTHS[m.group(2).lower()]:02d}-{int(m.group(1)):02d}"
+    return None
+
+
 def parse_samples(text):
     """Lines of `Type|ISO date|Value|Unit` -> list of (kind, date, datetime-ish str, value in
     standard units). Lines that don't parse are skipped."""
     out = []
     for line in str(text).splitlines():
-        parts = [p.strip() for p in line.split("|")]
+        # Shortcuts users often keep the guide's [ ] around each token; drop them.
+        parts = [p.strip().strip("[]").strip() for p in line.split("|")]
         if len(parts) < 3:
             continue
         type_name, when, value = parts[:3]
         unit = parts[3] if len(parts) > 3 else ""
         kind = _kind(type_name, unit)
-        m = re.match(r"(\d{4}-\d{2}-\d{2})", when)
-        if not kind or not m:
+        d = _date(when)
+        if not kind or not d:
             continue
         try:
             v = _number(value)
@@ -117,7 +137,7 @@ def parse_samples(text):
             v *= KG_PER_LB
         if v < 0 or v > 100000:
             continue
-        out.append((kind, m.group(1), when, v))
+        out.append((kind, d, d + when[len(d):] if when.startswith(d) else d + "T" + when, v))
     return out
 
 
@@ -157,7 +177,8 @@ def ingest(event_path, file=FILE):
     if lines and len(samples) < len(lines):
         first = lines[0].split("|")
         print(f"nutrition: {len(lines) - len(samples)} lines skipped; first line has {len(first)} parts, "
-              f"type {first[0][:30]!r}, unit {first[3][:10] if len(first) > 3 else None!r}")
+              f"type {first[0][:30]!r}, unit {first[3][:10] if len(first) > 3 else None!r}, "
+              f"date readable {bool(len(first) > 1 and _date(first[1]))}")
     store = json.loads(file.read_text()) if file.exists() else {}
     merge(store, samples)
     file.parent.mkdir(parents=True, exist_ok=True)
