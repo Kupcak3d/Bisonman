@@ -469,7 +469,7 @@ function renderFuel(d) {
   else hint.push(`No intake yet: set up the <a href="https://github.com/${esc(d.repo || "Kupcak3d/Bisonman")}/blob/main/docs/nutrition-shortcut.md">iOS Shortcut</a>.`);
   if (n.carb_days_hit) hint.push(`Carbs on target ${n.carb_days_hit[0]} of the last ${n.carb_days_hit[1]} logged days.`);
   $("fuel-hint").insertAdjacentHTML("beforeend", " " + hint.join(" "));
-  fuelChart($("fuel-chart"), past, n.has_weight);
+  fuelBars($("fuel-chart"), past.slice(-7), n.has_weight, d.today, 1040);
 
   const fuelBy = {};
   d.sessions.forEach((s) => { if (s.fuel) (fuelBy[s.date] ||= []).push(s); });
@@ -479,38 +479,6 @@ function renderFuel(d) {
       <td class="num">${n.has_weight ? range(r.carbs_g, " g") : range(r.carbs_g_kg, " g/kg")}</td>
       <td class="num">${n.has_weight ? range(r.protein_g, " g") : range(r.protein_g_kg, " g/kg")}</td>
       <td class="wide">${(fuelBy[r.date] || []).map((s) => `${sportTag(s)} ${esc(range(s.fuel.carbs_g_h, " g/h"))} <small class="muted">~${esc(range(s.fuel.total_g, " g"))}</small>`).join("<br>") || `<span class="muted">Water</span>`}</td></tr>`).join("");
-}
-
-function fuelChart(el, days, hasWeight) {
-  const logged = days.filter((r) => r.intake);
-  if (!logged.length && !hasWeight) { el.innerHTML = ""; return; }
-  const w = 1040, h = 200, pad = { l: 40, r: 8, t: 10, b: 22 };
-  const vals = days.flatMap((r) => [r.intake?.carbs_g || 0, r.intake?.protein_g || 0, hasWeight ? r.carbs_g[1] : 0]);
-  const max = niceStep(Math.max(100, ...vals) / 4) * 4;
-  const band = (w - pad.l - pad.r) / days.length;
-  const bw = Math.min(18, band * 0.45);
-  const y = (v) => h - pad.b - (v / max) * (h - pad.t - pad.b);
-  let marks = "";
-  days.forEach((r, i) => {
-    const cx = pad.l + band * i + band / 2;
-    if (hasWeight) marks += `<rect x="${cx - band * 0.4}" y="${y(r.carbs_g[1])}" width="${band * 0.8}" height="${y(r.carbs_g[0]) - y(r.carbs_g[1])}" rx="3" fill="var(--series-1-dim)"/>`;
-    const c = r.intake?.carbs_g;
-    if (c != null) marks += `<rect x="${cx - bw / 2}" y="${y(c)}" width="${bw}" height="${y(0) - y(c)}" rx="3" fill="var(--series-1)"/>`;
-    const p = r.intake?.protein_g;
-    if (p != null) marks += `<line x1="${cx - band * 0.4}" x2="${cx + band * 0.4}" y1="${y(p)}" y2="${y(p)}" stroke="var(--swim)" stroke-width="3" stroke-linecap="round"/>`;
-    marks += `<text x="${cx}" y="${h - 6}" text-anchor="middle">${DOW[parseDate(r.date).getDay()][0]}</text>`;
-    marks += `<rect data-i="${i}" x="${cx - band / 2}" y="0" width="${band}" height="${h}" fill="transparent"/>`;
-  });
-  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Daily carbs and protein eaten vs carb target, last two weeks">${axisY(max, h, pad, w)}${marks}</svg>`;
-  el.querySelectorAll("rect[data-i]").forEach((rect) => {
-    rect.addEventListener("pointermove", (e) => {
-      const r = days[rect.dataset.i], k = r.intake || {};
-      showTip(e, `<b>${shortDate(r.date)}</b> · ${r.minutes ? dur(r.minutes) + " training" : "rest"}<br>` +
-        (hasWeight ? `Carb target ${range(r.carbs_g, " g")}<br>` : `Carb target ${range(r.carbs_g_kg, " g/kg")}<br>`) +
-        (r.intake ? `Ate ${k.kcal ?? "–"} kcal · C ${k.carbs_g ?? "–"} g · P ${k.protein_g ?? "–"} g · F ${k.fat_g ?? "–"} g` : "Nothing logged"));
-    });
-    rect.addEventListener("pointerleave", hideTip);
-  });
 }
 
 function renderRecovery(d) {
