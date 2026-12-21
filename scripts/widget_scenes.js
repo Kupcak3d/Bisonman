@@ -1,0 +1,48 @@
+// Stills of Bernie's world for the iPhone widget, drawn with the same code as scene.html.
+// For today's mood, season, gear and medals (from site/data.json) it writes, for every
+// action and time of day, a wide scene and a square crop around Bernie:
+//   site/widget/world-<time>-<action>.png      768x336
+//   site/widget/world-sq-<time>-<action>.png   336x336
+// Run after `python -m bisonman.build`, with TZ set to the plan's time zone.
+const { chromium } = require("playwright");
+const fs = require("fs");
+const path = require("path");
+
+const SITE = path.join(__dirname, "..", "site");
+const OUT = path.join(SITE, "widget");
+const ACTIONS = ["swim", "ride", "hammer", "brick", "jog", "sprint", "strength", "rest", "recover", "race"];
+const TIMES = ["day", "dusk", "night"];
+const SCALE = 3, SQUARE_X = 52;   // the square starts 52 px into the 256 px scene, Bernie in its middle
+
+(async () => {
+  const data = JSON.parse(fs.readFileSync(path.join(SITE, "data.json"), "utf8"));
+  const a = data.avatar || {};
+  const mood = a.mood || "ready", gear = a.gear || [], medals = a.medals || 0;
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ timezoneId: process.env.TZ || "America/Vancouver" });
+  await page.setContent("<canvas id=c></canvas>");
+  for (const f of ["bison.js", "scene.js"]) await page.addScriptTag({ content: fs.readFileSync(path.join(SITE, f), "utf8") });
+  const season = await page.evaluate(() => Scene.seasonFor(new Date()));
+  for (const time of TIMES) for (const action of ACTIONS) {
+    const [wide, square] = await page.evaluate(async ([season, time, action, mood, gear, medals, k, sx]) => {
+      const c = document.getElementById("c");
+      const s = Scene.start(c, { season, time, medals, bison: { mood, action, gear } });
+      await new Promise((r) => setTimeout(r, 1200));   // let him settle into the pose
+      s.stop();
+      const out = (x, w) => {
+        const big = document.createElement("canvas");
+        big.width = w * k; big.height = c.height * k;
+        const g = big.getContext("2d");
+        g.imageSmoothingEnabled = false;
+        g.drawImage(c, x, 0, w, c.height, 0, 0, big.width, big.height);
+        return big.toDataURL("image/png").split(",")[1];
+      };
+      return [out(0, c.width), out(sx, c.height)];
+    }, [season, time, action, mood, gear, medals, SCALE, SQUARE_X]);
+    fs.writeFileSync(path.join(OUT, `world-${time}-${action}.png`), Buffer.from(wide, "base64"));
+    fs.writeFileSync(path.join(OUT, `world-sq-${time}-${action}.png`), Buffer.from(square, "base64"));
+  }
+  await browser.close();
+  console.log(`widget scenes: ${season}, ${mood}, ${TIMES.length * ACTIONS.length * 2} images`);
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -64,6 +64,19 @@ jobs:
           HEIGHT_CM: ${{ secrets.HEIGHT_CM }}
         run: python -m bisonman.build
 
+      # Stills of Bernie's world for the iPhone widget. If this fails the dashboard
+      # still deploys; the widget keeps the last scenes it loaded.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.63.0
+      - name: Render widget scenes
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          TZ=$(python -c "import json; print(json.load(open('plan/plan.json'))['timezone'])") node scripts/widget_scenes.js
+
       - uses: actions/cache/save@v4
         if: always()
         with:
