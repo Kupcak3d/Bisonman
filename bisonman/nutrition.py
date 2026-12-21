@@ -148,7 +148,15 @@ def merge(store, samples, now=None):
 def ingest(event_path, file=FILE):
     event = json.loads(Path(event_path).read_text())
     payload = event.get("client_payload") or {}
-    samples = parse_samples(payload.get("samples", ""))
+    raw = payload.get("samples", "")
+    samples = parse_samples(raw)
+    lines = [l for l in str(raw).splitlines() if l.strip()]
+    # Logs are public, so describe the payload's shape, never its numbers or dates.
+    print(f"nutrition: payload keys {sorted(payload)}, samples is {type(raw).__name__}, {len(lines)} lines")
+    if lines and len(samples) < len(lines):
+        first = lines[0].split("|")
+        print(f"nutrition: {len(lines) - len(samples)} lines skipped; first line has {len(first)} parts, "
+              f"type {first[0][:30]!r}, unit {first[3][:10] if len(first) > 3 else None!r}")
     store = json.loads(file.read_text()) if file.exists() else {}
     merge(store, samples)
     file.parent.mkdir(parents=True, exist_ok=True)
