@@ -107,8 +107,8 @@ Every change appears under **Why the plan changed** with its reason.
 ## Bernie the bison
 
 Bernie, the pixel bison, acts out today's key session: swimming freestyle, riding (head down on
-interval days), running, a brick (ride then run), strength, the race (all three) or reading in
-his recliner on rest days. On run and strength days he switches between the session and a pose that
+interval days), running, a brick (ride then run), strength, the race (all three) or, on rest days,
+reading in his recliner (rested) or asleep on the floor like a real bison when tired: lying on his belly, legs folded under him, chin on his front hooves, sleep mask on, tail flicking now and then. On run and strength days he switches between the session and a pose that
 shows how recovered you are; on the bike, in the water or in the recliner he stays put and
 shows it in how he moves. Changes blend over half a second instead of cutting, strength
 switches only between reps, on bricks he leaves the bike behind and it rolls back in for
@@ -129,7 +129,7 @@ them. Moods:
 layers as he moves: mountains, forest, a house and the path, each at its own speed. From
 November to March he trains around a snowy chalet (falling snow, chimney smoke, a steaming hot
 spring for swims); from April to October around a cottage on a lake in the woods (dock, canoe,
-birds). On rest days he's indoors instead, asleep or reading in his recliner by a log fire, with the season showing through the window. A case on the wall holds one medal per race finished: `athlete.races_completed` in `plan/plan.json` (11 now), plus the 70.3 once its race session is done. The sky follows Vancouver's daylight (day, dusk, night with lit windows). Season, time,
+birds). On rest days he's indoors instead, by a log fire: reading in his recliner, or asleep on the rug, with the season showing through the window. A case on the wall holds one medal per race finished: `athlete.races_completed` in `plan/plan.json` (11 now), plus the 70.3 once its race session is done. The sky follows Vancouver's daylight (day, dusk, night with lit windows). Season, time,
 activity and mood can be changed on the page and are kept in the URL, for example
 `scene.html?season=summer&time=dusk&action=race`. Everything that could overlap him is drawn
 behind him; only weather and the strip under his feet are in front.
