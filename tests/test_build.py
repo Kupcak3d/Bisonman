@@ -45,3 +45,6 @@ def test_widget_feed_keeps_the_next_eight_days():
     assert [s["date"] for s in feed["sessions"]][0] == "2026-12-22"
     assert feed["sessions"][-1]["date"] == "2026-12-29"
     assert "activities" not in feed["sessions"][0] and "gear" not in feed["avatar"]
+    assert feed["nutrition"] == {"days": []}
+    out["nutrition"] = {"days": [{"date": "2026-12-21"}, {"date": "2026-12-22", "kcal_goal": 2800}]}
+    assert widget_feed(out, date(2026, 12, 22))["nutrition"]["days"] == [{"date": "2026-12-22", "kcal_goal": 2800}]

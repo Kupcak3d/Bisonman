@@ -133,11 +133,12 @@ def main(argv=None):
     print(f"built site/data.json for {today}: {len(result['changes'])} changes, {len(result['alerts'])} alerts")
 
 
-WIDGET_KEYS = ("date", "sport", "kind", "title", "minutes", "hard", "status", "week", "phase", "run_km", "swim_m")
+WIDGET_KEYS = ("date", "sport", "kind", "title", "minutes", "hard", "status", "week", "phase", "run_km", "swim_m", "fuel")
 
 
 def widget_feed(out, today):
-    """A small copy of data.json for the iPhone widget: Bernie's mood and the next 8 days of sessions."""
+    """A small copy of data.json for the iPhone widget: Bernie's mood, the next 8 days of
+    sessions and today's nutrition row (same shapes as data.json, so the widget reads either)."""
     end = (today + timedelta(days=7)).isoformat()
     a = out["avatar"]
     return {
@@ -147,6 +148,7 @@ def widget_feed(out, today):
         "plan": {"race": {k: out["plan"]["race"][k] for k in ("name", "date", "target")}},
         "sessions": [{k: s[k] for k in WIDGET_KEYS if k in s} for s in out["sessions"]
                      if today.isoformat() <= s["date"] <= end],
+        "nutrition": {"days": [r for r in (out.get("nutrition") or {}).get("days", []) if r["date"] == today.isoformat()]},
     }
 
 
