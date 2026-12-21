@@ -124,7 +124,25 @@ def main(argv=None):
         "recent_activities": sorted(recent, key=lambda a: a["start"], reverse=True)[:15],
     }
     write_json(ROOT / "site" / "data.json", out)
+    write_json(ROOT / "site" / "widget.json", widget_feed(out, today))
     print(f"built site/data.json for {today}: {len(result['changes'])} changes, {len(result['alerts'])} alerts")
+
+
+WIDGET_KEYS = ("date", "sport", "kind", "title", "minutes", "hard", "status", "week", "phase", "run_km", "swim_m")
+
+
+def widget_feed(out, today):
+    """A small copy of data.json for the iPhone widget: Bernie's mood and the next 8 days of sessions."""
+    end = (today + timedelta(days=7)).isoformat()
+    a = out["avatar"]
+    return {
+        "generated_at": out["generated_at"],
+        "today": out["today"],
+        "avatar": {k: a[k] for k in ("mood", "mood_label", "action", "session", "hard", "lines")},
+        "plan": {"race": {k: out["plan"]["race"][k] for k in ("name", "date", "target")}},
+        "sessions": [{k: s[k] for k in WIDGET_KEYS if k in s} for s in out["sessions"]
+                     if today.isoformat() <= s["date"] <= end],
+    }
 
 
 def plan_load(result, activities, load_rows, today):
