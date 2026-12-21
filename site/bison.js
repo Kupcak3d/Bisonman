@@ -533,10 +533,14 @@
     p.elbowF = p.elbowB = [0, 1];
     const flip = !asleep && (t % 4) < 0.35;                  // turning a page
     const chairX = X0 + 2;
-    p.propFirst = () => {
-      // backrest reclined behind him, then seat and footrest, legs underneath
-      poly([[chairX - 12, G - 10], [chairX - 3, G - 12], [chairX - 15, G - 44], [chairX - 25, G - 40]], C.chair.base, "chairBack");
-      ellipse(chairX - 20, G - 42, 6, 4, -0.4, C.chair, "chairBack");
+    p.propFirst = (sk) => {
+      // The backrest follows his spine: a deep cushion that starts just inside the
+      // line of his hump and wool tufts and runs past the top of the hump, so his
+      // back sinks into it instead of poking through or out over the top.
+      const back = (x, k) => add(add(sk.hip, mul(sk.u, k)), rot([x, 0], sk.lean));
+      poly([back(-6, 0), back(-6, 34), back(-24, 34), back(-24, 0)], C.chairDark.base, "chairBack");
+      capsule(back(-16, 33), back(-16, 2), 8, 8, C.chair, "chairBack");
+      ellipse(...back(-16, 35), 8.5, 3.5, sk.lean, C.chair, "chairBack");
       capsule([chairX - 10, G - 10], [chairX + 8, G - 10], 4, 4, C.chair, "seat");
       capsule([chairX + 8, G - 11], [chairX + 21, G - 12], 2.4, 2.4, C.chair, "footrest");
       capsule([chairX - 8, G - 6], [chairX - 8, G], 1.4, 1.4, C.chairDark, "chairLeg");
