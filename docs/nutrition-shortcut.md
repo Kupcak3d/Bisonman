@@ -98,9 +98,9 @@ only the newest, which already holds the whole week.
   the rest of the synced data. Nothing is committed to the repo.
 - Targets show in g/kg by default, because the dashboard page is public and gram targets give
   away body weight. To show grams, set `"fuel_in_grams": true` under `athlete` in
-  `plan/plan.json`. Grams then use your latest weigh-in from Apple Health, which is never published.
-- Optional: add your height in cm as a repo secret named `HEIGHT_CM` (Settings → Secrets and
-  variables → Actions). For heavier builds, per-kg guidance written for lean endurance athletes
+  `plan/plan.json`. Grams then use your latest weigh-in from Apple Health, or `athlete.weight_kg`
+  until one arrives.
+- Optional: set `athlete.height_cm` (or a `HEIGHT_CM` repo secret to keep it out of the repo). For heavier builds, per-kg guidance written for lean endurance athletes
   overshoots, so above 120% of ideal body weight the targets use an adjusted weight: ideal
   (Devine formula) plus 40% of the difference.
 - Daily carb target by training time that day (a hard session moves up a band):

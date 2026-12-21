@@ -184,12 +184,14 @@ def summary(store, sessions, activities, plan, today, back=14, ahead=7):
 
     Gram targets are published only when plan["athlete"]["fuel_in_grams"] is true,
     since the dashboard is public and grams give away body weight. Weight comes from
-    Apple Health (MacroFactor's weigh-ins); height from the HEIGHT_CM secret, which
-    switches heavier builds to an adjusted reference weight. Neither is published."""
+    Apple Health (MacroFactor's weigh-ins), else athlete.weight_kg; height from
+    athlete.height_cm (or a HEIGHT_CM secret), which switches heavier builds to an
+    adjusted reference weight."""
     w = None
     if plan["athlete"].get("fuel_in_grams"):
-        h = float(os.environ.get("HEIGHT_CM") or 0) or None
-        w = reference_weight((store.get("weight") or {}).get("kg"), h)
+        a = plan["athlete"]
+        h = float(os.environ.get("HEIGHT_CM") or a.get("height_cm") or 0) or None
+        w = reference_weight((store.get("weight") or {}).get("kg") or a.get("weight_kg"), h)
     days_in = store.get("days", {})
     moved = {}
     for a in activities:
