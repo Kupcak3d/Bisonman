@@ -81,12 +81,19 @@
     </article>
   </section>
 
+  <section class="card">
+    <h2>Training load</h2>
+    <p class="hint" id="load-hint">Daily TSS from power, pace and heart rate. Fitness is the 6-week average, fatigue the last week, form the gap between them. Dashed lines assume the rest of the plan is done as written.</p>
+    <div class="legend"><span class="key s1"></span>Fitness <span class="key s2"></span>Fatigue <span class="key form"></span>Form</div>
+    <div class="chart full" id="load-chart"></div>
+  </section>
+
   <section class="grid two">
     <article class="card">
-      <h2>Fitness and fatigue</h2>
-      <p class="hint">Fitness is your 6-week training load; fatigue is the last week. Form is the gap between them.</p>
-      <div class="legend"><span class="key s1"></span>Fitness <span class="key s2"></span>Fatigue</div>
-      <div class="chart" id="load-chart"></div>
+      <h2>Planned vs done</h2>
+      <div class="seg small" role="radiogroup" id="pvd-tabs"></div>
+      <div class="table-wrap"><table id="pvd"></table></div>
+      <ul id="pvd-flags" class="changes"></ul>
     </article>
     <article class="card">
       <h2>Weekly hours</h2>

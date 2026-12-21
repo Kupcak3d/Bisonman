@@ -149,3 +149,50 @@ def test_hrv_drop_and_poor_sleep_count_as_low_recovery():
     res = run(steady_history(), base, today="2027-03-17")
     assert by(res, "2027-03-17", "run")["kind"] == "easy"
     assert any("HRV 48" in r for f in res["readiness"] for r in f["reasons"])
+
+
+def test_planned_vs_done_flags_short_over_and_extra():
+    acts = [act("2027-03-16", sport="Ride", km=30, secs=50 * 60),      # 50 of 90 min -> short
+            act("2027-03-16", km=2, secs=700),                         # brick 2 of 2 km
+            act("2027-03-15", km=6, secs=2200),                        # a run on strength day: not planned
+            act("2027-03-15", sport="WeightTraining", km=0, secs=2400),
+            act("2027-03-17", km=14, secs=14 * 330)]                   # 14 of 10 km -> over
+    res = run(acts, today="2027-03-17")
+    assert by(res, "2027-03-16", "bike")["fit"] == "short" and by(res, "2027-03-16", "bike")["actual_min"] == 50
+    assert "fit" not in by(res, "2027-03-16", "run")
+    assert by(res, "2027-03-17", "run")["fit"] == "over"
+    wk = next(w for w in res["weeks"] if w["week"] == 13)
+    c = wk["compliance"]
+    assert c["bike"] == {"due": 1, "done": 1, "missed": 0, "short": 1, "over": 0}
+    assert c["run"]["done"] == 2 and c["run"]["over"] == 1
+    assert c["swim"]["due"] == 0                                       # today's swim isn't due yet
+    assert [(e["date"], e["sport"]) for e in wk["extra"]] == [("2027-03-15", "run")]
+    assert "compliance" not in next(w for w in res["weeks"] if w["week"] == 14)
+
+
+def test_tss_from_power_pace_swim_and_heart_rate():
+    from bisonman.tss import activity_tss, planned_tss, thresholds
+    tests = targets.latest_tests(PLAN, [{"kind": "run_5k", "value": "25:00", "date": "2026-12-30"},
+                                        {"kind": "ftp", "value": 250, "date": "2026-12-29"},
+                                        {"kind": "css", "value": "2:00", "date": "2026-12-31"}])
+    th = thresholds(tests, targets.zones(PLAN, tests))
+    assert th == {"run_pace": 312, "ftp": 250, "css": 120}
+    ride = {"sport": "Ride", "moving_s": 3600, "norm_power": 250, "distance_km": 30}
+    assert activity_tss(ride, th, 190, 55) == (100.0, "power")      # an hour at FTP
+    run_ = {"sport": "Run", "moving_s": 3600, "distance_km": 3600 / 312}
+    assert round(activity_tss(run_, th, 190, 55)[0]) == 100
+    swim = {"sport": "Swim", "moving_s": 1800, "distance_km": 1.5}  # 2:00/100 m = CSS
+    assert activity_tss(swim, th, 190, 55) == (50.0, "pace")
+    no_power = {"sport": "VirtualRide", "moving_s": 3600, "avg_hr": 55 + 0.85 * 135, "distance_km": 0}
+    tss, how = activity_tss(no_power, th, 190, 55)
+    assert how == "heart rate" and round(tss) == 100
+    # guesses don't count as tests
+    assert thresholds(targets.latest_tests(PLAN, []), targets.zones(PLAN, {}))["run_pace"] is None
+    assert round(planned_tss({"minutes": 60, "kind": "intervals"})) == 72
+
+
+def test_load_forecast_runs_to_race_day():
+    from bisonman.load import forecast
+    rows = forecast({"atl": 80, "ctl": 70}, {"2027-06-26": 30, "2027-06-27": 400}, date(2027, 6, 20), date(2027, 6, 27))
+    assert rows[0]["tsb"] == -10 and rows[-1]["date"] == "2027-06-27"
+    assert rows[-1]["tsb"] > rows[0]["tsb"]                         # resting before the race freshens form

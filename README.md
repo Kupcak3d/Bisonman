@@ -64,6 +64,34 @@ results to `tests` in `plan/plan.json`:
 
 Any leg without data uses its target. These are rules of thumb, not a model of your course.
 
+## Training load (TSS)
+
+Every workout gets a Training Stress Score, TSS = hours × IF² × 100, where IF is the effort
+relative to threshold (an hour flat out at threshold scores 100):
+
+| Sport | IF from | Needs |
+|---|---|---|
+| Bike | normalized power / FTP (average power × 1.05 without NP) | FTP test, power meter |
+| Run | threshold pace / pace, with threshold = 5 km pace + 12 s/km | 5 km test |
+| Swim | CSS / pace per 100 m, cubed instead of squared | CSS test |
+| Anything else | heart-rate reserve / 0.85 | heart rate |
+
+Without any of those, a flat rate per hour by sport. The starting guesses don't count as
+tests. Pace-based run TSS reads hills as easy, so treat it as a guide.
+
+Fitness (CTL) is the 42-day weighted average of daily TSS, fatigue (ATL) the 7-day, form (TSB)
+the gap between them. The chart carries all three forward to race day using each planned
+session's estimated TSS (minutes × an intensity by kind: easy 0.68, long 0.72, tempo 0.82,
+intervals 0.85, test 0.92, race 0.82), so you can see where the plan puts you on the start line.
+
+## Planned vs done
+
+Each workout is matched to that day's session of the same sport. A done session is **short**
+under 80% of plan or **over** above 125% (runs by km, everything else by time; tests and
+sessions under 20 minutes aren't judged). Workouts that match no session show as "not in the
+plan". The card shows sessions done, hours and flags by sport for this week, last week and
+the whole block.
+
 ## What adapts, and why
 
 | Signal | Rule |

@@ -49,6 +49,8 @@ def match_status(sessions, activities, today):
             s["status"] = "rest"
         elif s.get("completed") or acts:
             s["status"] = "done"
+            if acts and not s.get("completed"):
+                compare(s, acts)
         elif d < today.isoformat():
             s["status"] = "missed" if activities else "no_data"
         elif d == today.isoformat():
@@ -57,6 +59,46 @@ def match_status(sessions, activities, today):
             s["status"] = "upcoming"
         s.setdefault("notes", [])
     return by_day
+
+
+SHORT, OVER = 0.8, 1.25         # done time vs planned time
+MIN_PLANNED_MIN = 20
+
+
+def compare(s, acts):
+    """Actual time (and run km) against the plan: flags `short` or `over` (km for runs, time otherwise)."""
+    s["actual_min"] = round(sum(a["moving_s"] for a in acts) / 60)
+    if s["sport"] == "run":
+        s["actual_km"] = round(sum(a["distance_km"] for a in acts if group_of(a) == "run"), 1)
+    if s["minutes"] < MIN_PLANNED_MIN or s["kind"] == "test":
+        return
+    # Runs are planned in km, so judge them on distance; everything else on time.
+    ratio = s["actual_km"] / s["run_km"] if s["sport"] == "run" and s["run_km"] else s["actual_min"] / s["minutes"]
+    if ratio < SHORT:
+        s["fit"] = "short"
+    elif ratio > OVER:
+        s["fit"] = "over"
+
+
+def unplanned(sessions, activities):
+    """Workouts that matched no session (a run on a swim-only day, an extra ride)."""
+    used = {i for s in sessions for i in s.get("activities", [])}
+    first = sessions[0]["date"] if sessions else ""
+    return [a for a in activities if a["id"] not in used and a["date"] >= first
+            and group_of(a) in ("swim", "bike", "run", "strength")]
+
+
+def compliance(sessions, activities, week, today):
+    """Sessions due, done, short, over and missed, by sport, for one week (or all weeks with week=None)."""
+    out = {}
+    for sp in ("swim", "bike", "run", "strength"):
+        mine = [s for s in sessions if (week is None or s["week"] == week) and s["date"] <= today.isoformat()
+                and s["kind"] != "rest" and (s["sport"] == sp or (s["sport"] in ("brick", "race") and sp in session_sports(s)))]
+        due = [s for s in mine if s["date"] < today.isoformat() or s["status"] == "done"]
+        out[sp] = {"due": len(due), "done": sum(s["status"] == "done" for s in due),
+                   "missed": sum(s["status"] == "missed" for s in due),
+                   "short": sum(s.get("fit") == "short" for s in due), "over": sum(s.get("fit") == "over" for s in due)}
+    return out
 
 
 # ---------- readiness ----------
@@ -299,7 +341,15 @@ def adapt(plan, sessions, activities, wellness, tests, z, load_rows, today):
     check_easy_pace(sessions, by_day, alerts, z)
     check_missed(sessions, today, alerts)
     weeks = weekly_volume(plan, sessions, activities, today, alerts)
+    extra = unplanned(sessions, activities)
+    for w in weeks:
+        if w["start"] <= today.isoformat():
+            w["compliance"] = compliance(sessions, activities, w["week"], today)
+            w["extra"] = [{"date": a["date"], "sport": group_of(a), "name": a.get("name") or "",
+                           "minutes": round(a["moving_s"] / 60)} for a in extra
+                          if w["start"] <= a["date"] <= (date.fromisoformat(w["start"]) + timedelta(days=6)).isoformat()]
     return {
+        "compliance": compliance(sessions, activities, None, today),
         "sessions": sessions, "changes": changes, "alerts": alerts, "readiness": flags, "weeks": weeks,
         "projection": projection(plan, z, tests, activities, today),
     }

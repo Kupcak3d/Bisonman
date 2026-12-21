@@ -23,6 +23,7 @@
   --swim: #38bdf8;
   --bike: #f472b6;
   --run: #e8ff3a;
+  --form: #a3a39e;
   --display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
 }
 
@@ -322,3 +323,18 @@ a.button[aria-disabled="true"] { pointer-events: none; }
   /* 27 weeks don't fit as numbers on a phone: show only the current one */
   .wk:not(.now) { font-size: 0; }
 }
+
+.key.form { background: var(--form); }
+.chart .gridline.zero { stroke: #3a3a3a; }
+.chart text.mark { fill: var(--text-secondary); }
+.warn { color: var(--warning); }
+.badge.short { color: var(--warning); border-color: currentColor; }
+.badge.over { color: var(--fast); border-color: currentColor; }
+#pvd-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--surface-2); margin: -4px 0 12px; }
+#pvd-tabs button {
+  border: 0; background: transparent; color: var(--text-secondary); cursor: pointer;
+  font: 700 12px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; padding: 7px 10px; border-radius: 6px;
+}
+#pvd-tabs button[aria-checked="true"] { background: var(--volt); color: #0a0a0a; }
+#pvd small.muted { font-size: 12px; }
+#pvd-flags { margin-top: 12px; }

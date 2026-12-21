@@ -14,7 +14,8 @@ from zoneinfo import ZoneInfo
 from . import garmin, logs, strava, targets, vo2
 from .adapt import adapt
 from .avatar import avatar, readiness_score
-from .load import daily_loads, series
+from .load import forecast, series
+from .tss import daily_tss, planned_tss, thresholds
 from .plan import ROOT, expand_sessions, load_plan
 
 DATA = ROOT / "data"
@@ -92,11 +93,13 @@ def main(argv=None):
     athlete = plan["athlete"]
     rest_hrs = [w["resting_hr"] for w in well.values() if w.get("resting_hr")]
     rest_hr = round(sum(rest_hrs[-14:]) / len(rest_hrs[-14:])) if rest_hrs else athlete["resting_hr"]
-    load_rows = series(daily_loads(activities, athlete["max_hr"], rest_hr), history_start, today)
-
     tests = targets.latest_tests(plan, test_logs)
     z = targets.zones(plan, tests)
+    th = thresholds(tests, z)
+    tss_by_day = daily_tss(activities, th, athlete["max_hr"], rest_hr)
+    load_rows = series(tss_by_day, history_start, today)
     result = adapt(plan, sessions, activities, well, tests, z, load_rows, today)
+    load_plan_rows = plan_load(result, activities, load_rows, today)
     for s in result["sessions"]:
         for k in ("title", "original_title"):
             if s.get(k):
@@ -114,12 +117,45 @@ def main(argv=None):
         "tests": targets.describe(plan, tests, z),
         "avatar": avatar(plan, result["sessions"], well, load_rows, history_days, today),
         "load": load_rows[-56:],
+        "load_forecast": load_plan_rows,
+        "load_basis": {"tss_methods": tss_methods(activities, today), "thresholds": th},
         "wellness": with_readiness(well, today - timedelta(days=28)),
         "vo2max": vo2.summary(activities, vo2_logs, athlete["max_hr"], rest_hr, today),
         "recent_activities": sorted(recent, key=lambda a: a["start"], reverse=True)[:15],
     }
     write_json(ROOT / "site" / "data.json", out)
     print(f"built site/data.json for {today}: {len(result['changes'])} changes, {len(result['alerts'])} alerts")
+
+
+def plan_load(result, activities, load_rows, today):
+    """Planned TSS on every session and week, actual TSS per week, and the fitness
+    forecast from today to race day if the rest of the plan is done as written."""
+    sessions = result["sessions"]
+    planned = {}
+    for s in sessions:
+        s["planned_tss"] = round(planned_tss(s))
+        if s["date"] > today.isoformat() or (s["date"] == today.isoformat() and s["status"] != "done"):
+            planned[s["date"]] = planned.get(s["date"], 0) + s["planned_tss"]
+    for w in result["weeks"]:
+        end = (date.fromisoformat(w["start"]) + timedelta(days=6)).isoformat()
+        w["planned_tss"] = sum(s["planned_tss"] for s in sessions if s["week"] == w["week"])
+        w["actual_tss"] = (sum(a["tss"] for a in activities if w["start"] <= a["date"] <= end)
+                           if w["start"] <= today.isoformat() else None)
+    if len(load_rows) < 2 or not sessions:
+        return []
+    # Today counts what's already done plus what's still planned.
+    planned[today.isoformat()] = planned.get(today.isoformat(), 0) + load_rows[-1]["load"]
+    return forecast(load_rows[-2], planned, today, date.fromisoformat(sessions[-1]["date"]))
+
+
+def tss_methods(activities, today, days=42):
+    """How the last 6 weeks' TSS was worked out: counts per method."""
+    since = (today - timedelta(days=days)).isoformat()
+    out = {}
+    for a in activities:
+        if a["date"] >= since:
+            out[a["tss_method"]] = out.get(a["tss_method"], 0) + 1
+    return out
 
 
 def without_duplicates(activities):
