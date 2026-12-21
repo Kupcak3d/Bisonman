@@ -305,6 +305,131 @@
     }
   }
 
+  // ---------- indoors: rest days by the fire ----------
+
+  // A log-walled room in the cottage: a window onto the season outside, a stone
+  // fireplace with a fire going, a rug under the recliner. Nothing in the room
+  // reaches the recliner's space, so only the fire's light falls on him.
+  const FIRE_X = 208;
+  function room(P, season, tod, t) {
+    const wall = "#7a4a2a", log = "#8e5a34", seam = "#4e2c16", hi = "#a8703f";
+    rect(0, 0, SW, GY - 6, wall);
+    for (let y = 3; y < GY - 6; y += 7) { rect(0, y, SW, 1, seam); rect(0, y + 1, SW, 1, hi); rect(0, y + 2, SW, 3, log); }
+    rect(0, 0, SW, 4, "#3a2010");                                   // ceiling beam
+    for (let x = 30; x < SW; x += 64) rect(x, 0, 6, 7, "#4a2a14");
+    // floor boards
+    rect(0, GY - 6, SW, 2, "#3a2010");
+    rect(0, GY - 4, SW, SH - GY + 4, "#6a4226");
+    for (let y = GY - 1; y < SH; y += 4) {
+      rect(0, y, SW, 1, "#4e3018");
+      for (let k = 0; k < 6; k++) rect(mod(k * 47 + y * 13, SW), y - 3, 1, 3, "#4e3018");
+    }
+    windowView(P, season, tod, t);
+    fireplace(t);
+    // firewood stacked by the hearth
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 3 - r; k++) {
+      const cx = 241 + k * 5 + r * 2.5, cy = GY - 3 - r * 4;
+      disc(Math.round(cx), Math.round(cy), 2, "#8a5a30", "#4a2a14");
+      dot(Math.round(cx), Math.round(cy), "#c8a070");
+    }
+    // the rug under his chair
+    for (let y = -4; y <= 4; y++) for (let x = -54; x <= 54; x++) {
+      if ((x * x) / (54 * 54) + (y * y) / 16 > 1) continue;
+      const ring = Math.floor(Math.hypot(x / 54, y / 4) * 4);
+      dot(118 + x, GY + 4 + y, ["#9a2e22", "#d8b070", "#9a2e22", "#5e1a14"][ring] || "#5e1a14");
+    }
+  }
+
+  // The window shows the season outside, at the same time of day.
+  function windowView(P, season, tod, t) {
+    const x0 = 18, y0 = 20, w = 44, h = 40;
+    const [top, bottom] = P.sky[tod];
+    const grad = g.createLinearGradient(0, y0, 0, y0 + h);
+    grad.addColorStop(0, top); grad.addColorStop(1, bottom);
+    g.fillStyle = grad; g.fillRect(x0, y0, w, h);
+    if (tod === "night") for (let i = 0; i < 8; i++) dot(x0 + 2 + rnd(i, 120) * (w - 4), y0 + 2 + rnd(i, 121) * 14, "#ffffff");
+    if (season === "winter") {
+      for (let x = 0; x < w; x++) { const top = y0 + 24 + Math.round(Math.sin(x * 0.12) * 3); rect(x0 + x, top, 1, y0 + h - top, "#e8eef6"); }
+      [8, 30].forEach((px, i) => pine(x0 + px, y0 + h - 2, 16 + i * 4, P, true));
+      for (let i = 0; i < 14; i++) dot(x0 + mod(rnd(i, 130) * w - t * 3, w), y0 + mod(rnd(i, 131) * h + t * 8, h), "#ffffff");
+    } else {
+      rect(x0, y0 + 26, w, h - 26, P.water[0]);
+      rect(x0, y0 + 26, w, 1, P.water[2]);
+      for (let i = 0; i < 4; i++) if (Math.sin(t * 2 + i) > 0) rect(x0 + 4 + i * 10, y0 + 30 + (i % 2) * 4, 3, 1, "#9ad0f6");
+      [6, 20, 34].forEach((px, i) => (i === 1 ? leafy(x0 + px, y0 + 27, 14, P) : pine(x0 + px, y0 + 27, 14 + i * 2, P, false)));
+    }
+    if (tod !== "day") { g.fillStyle = tod === "night" ? "rgba(8,14,48,0.4)" : "rgba(60,30,80,0.2)"; g.fillRect(x0, y0, w, h); }
+    // frame, cross bars, sill and curtains
+    const fr = "#3a2010";
+    rect(x0 - 2, y0 - 2, w + 4, 2, fr); rect(x0 - 2, y0 + h, w + 4, 3, fr);
+    rect(x0 - 2, y0, 2, h, fr); rect(x0 + w, y0, 2, h, fr);
+    rect(x0 + w / 2 - 1, y0, 2, h, fr); rect(x0, y0 + h / 2 - 1, w, 2, fr);
+    rect(x0 - 4, y0 + h + 3, w + 8, 2, "#a8703f");
+    for (const [cx, dir] of [[x0 - 6, 1], [x0 + w - 2, -1]]) {
+      for (let y = y0 - 4; y < y0 + h + 6; y++) {
+        const sway = Math.round(Math.sin(y * 0.3) * 0.6);
+        for (let k = 0; k < 8; k++) dot(cx + k + sway, y, (k + Math.floor(y / 3)) % 4 < 2 ? "#b03a2a" : "#7a2018");
+      }
+    }
+    rect(x0 - 8, y0 - 5, w + 16, 2, "#2a1408");                         // curtain rod
+  }
+
+  function fireplace(t, fireOnly) {
+    if (fireOnly) return fire(t);
+    const x0 = 180, x1 = 238, stone = ["#8a8378", "#6e685e", "#a8a296", "#4e4a44"];
+    // chimney breast of stones
+    for (let y = 4; y < GY - 4; y += 5) {
+      const off = (Math.floor(y / 5) % 2) * 5;
+      for (let x = x0 - off; x < x1; x += 10) {
+        const k = Math.floor(rnd(x * 7 + y, 140) * 3);
+        const xa = Math.max(x0, x), xb = Math.min(x1, x + 9);
+        if (xb > xa) { rect(xa, y, xb - xa, 4, stone[k]); rect(xa, y + 4, xb - xa, 1, stone[3]); }
+      }
+    }
+    // mantel with a medal and candles
+    rect(x0 - 4, 54, x1 - x0 + 8, 4, "#5e3820"); rect(x0 - 4, 54, x1 - x0 + 8, 1, "#8e5a34");
+    rect(x0 + 6, 46, 2, 8, "#f0e8d0"); rect(x0 + 11, 48, 2, 6, "#f0e8d0");
+    rect(x0 + 40, 40, 1, 8, "#2f8ae0"); rect(x0 + 44, 40, 1, 8, "#e0402a");          // medal ribbon
+    disc(x0 + 42, 50, 3, "#e8c040", "#b08a20");
+    // firebox
+    const fx0 = 190, fx1 = 226, fy0 = 66;
+    rect(fx0 - 2, fy0 - 2, fx1 - fx0 + 4, GY - fy0 - 2, stone[3]);
+    rect(fx0, fy0, fx1 - fx0, GY - fy0 - 4, "#140a06");
+    // hearth
+    rect(x0 - 6, GY - 4, x1 - x0 + 12, 4, "#6e685e"); rect(x0 - 6, GY - 4, x1 - x0 + 12, 1, "#a8a296");
+    // logs
+    rect(fx0 + 6, GY - 9, 24, 3, "#4a2a14"); rect(fx0 + 10, GY - 11, 16, 3, "#5e3820");
+    fire(t);
+  }
+  function fire(t) {
+    const fx0 = 190, x0 = 180;
+    for (const cx of [x0 + 6, x0 + 11]) if (Math.sin(t * 9 + cx) > -0.6) dot(cx + (Math.sin(t * 7 + cx) > 0 ? 1 : 0), cx === x0 + 6 ? 45 : 47, "#ffd36a");
+    // flames: tongues that rise and narrow, each on its own flicker
+    for (let k = 0; k < 5; k++) {
+      const cx = fx0 + 8 + k * 5 + Math.round(Math.sin(t * 6 + k * 2) * 0.8);
+      const hgt = 10 + Math.round((Math.sin(t * 8.3 + k * 1.7) + Math.sin(t * 5.1 + k)) * 2.2) + (k === 2 ? 4 : 0);
+      for (let r = 0; r < hgt; r++) {
+        const q = r / hgt, w = Math.max(1, Math.round((1 - q) * 3.2));
+        const col = q < 0.3 ? "#fff0a0" : q < 0.65 ? "#ffb030" : "#e0402a";
+        rect(cx - w + Math.round(Math.sin(t * 10 + r * 0.6 + k) * q * 1.5), GY - 10 - r, w * 2, 1, col);
+      }
+    }
+    // sparks
+    for (let i = 0; i < 3; i++) {
+      const q = (t * 0.8 + i / 3) % 1;
+      if (q < 0.7) dot(FIRE_X - 6 + i * 6 + Math.sin(q * 9 + i) * 2, GY - 20 - q * 12, "#ffd36a");
+    }
+  }
+
+  // Warm, flickering light from the fire over the room (and over him).
+  function fireGlow(t, strength) {
+    const flick = 0.85 + Math.sin(t * 7.3) * 0.08 + Math.sin(t * 13.1) * 0.05;
+    const grad = g.createRadialGradient(FIRE_X, GY - 14, 4, FIRE_X, GY - 14, 150);
+    grad.addColorStop(0, `rgba(255,170,70,${0.32 * flick * strength})`);
+    grad.addColorStop(1, "rgba(255,140,60,0)");
+    g.save(); g.globalCompositeOperation = "lighter"; g.fillStyle = grad; g.fillRect(0, 0, SW, SH); g.restore();
+  }
+
   // ---------- the loop ----------
 
   function start(canvas, opts) {
@@ -325,6 +450,15 @@
       const P = SEASONS[state.season], season = state.season, tod = state.time;
       const lit = tod !== "day";
       lights = [];
+      if (state.bison.action === "rest") {
+        room(P, season, tod, t);
+        // the room is darker at night, but the fire and candles stay bright
+        if (tod !== "day") { g.fillStyle = tod === "night" ? "rgba(10,6,20,0.35)" : "rgba(30,15,30,0.15)"; g.fillRect(0, 0, SW, SH); fireplace(t, true); }
+        g.drawImage(sprite, OX, OY);
+        fireGlow(t, tod === "night" ? 1.3 : 1);
+        ctx.drawImage(buf, 0, 0);
+        return;
+      }
       sky(P, tod, t);
       clouds(P, tod, t, travel);
       if (season === "winter" || tod === "night") weather(season, t, travel, false);
