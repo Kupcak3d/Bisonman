@@ -364,3 +364,5 @@ a.button[aria-disabled="true"] { pointer-events: none; }
 small.fuel { display: block; }
 #fuel-chart { margin-bottom: 14px; }
 #fuel tr.now td, #w-fuel tr.now td { background: rgba(232, 255, 58, .04); }
+.fuel-totals { font-size: 15px; margin: 0 0 12px; color: var(--text-secondary); }
+.fuel-totals b { color: var(--text-primary); font-size: 18px; }

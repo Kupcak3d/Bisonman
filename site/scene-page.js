@@ -95,21 +95,32 @@
 
   function renderFuel(d) {
     const n = d.nutrition;
-    if (!n) { $("w-fuel").closest(".card").hidden = true; return; }
+    if (!n) { $("w-fuel-chart").closest(".card").hidden = true; return; }
+    const today = n.days.find((r) => r.date === d.today) || {};
+    const k = today.intake;
+    $("w-eaten").innerHTML = `<p class="fuel-totals">${k
+      ? `<b>${k.kcal ?? "–"}</b> kcal · <b>${k.protein_g ?? "–"}</b> g protein · <b>${k.carbs_g ?? "–"}</b> g carbs · <b>${k.fat_g ?? "–"}</b> g fat`
+      : `<span class="muted">Nothing logged today yet.</span>`}</p>`;
+    const days = n.days.filter((r) => r.date <= d.today);
     const g = n.has_weight;
-    const today = n.days.find((r) => r.date === d.today);
-    const k = (today && today.intake) || null;
-    $("w-eaten").innerHTML = today ? `<p class="sub">Today so far: ${k
-      ? `<b>${k.carbs_g ?? "–"} g</b> carbs of ${g ? range(today.carbs_g, " g") : range(today.carbs_g_kg, " g/kg")}, <b>${k.protein_g ?? "–"} g</b> protein of ${g ? range(today.protein_g, " g") : range(today.protein_g_kg, " g/kg")}${k.kcal != null ? `, ${k.kcal} kcal` : ""}.`
-      : "nothing logged yet."}</p>` : "";
-    const fuelBy = {};
-    (d.sessions || []).forEach((s) => { if (s.fuel) (fuelBy[s.date] ||= []).push(s); });
-    $("w-fuel").innerHTML = `<tr><th>Day</th><th class="num">Training</th><th class="num">Carbs</th><th class="num">Protein</th><th class="wide">During</th></tr>` +
-      n.days.filter((r) => r.date >= d.today).map((r) => `<tr${r.date === d.today ? ` class="now"` : ""}>
-        <td>${r.date === d.today ? "<b>Today</b>" : shortDate(r.date)}</td>
-        <td class="num">${r.minutes ? dur(r.minutes) : "Rest"}</td>
-        <td class="num">${g ? range(r.carbs_g, " g") : range(r.carbs_g_kg, " g/kg")}</td>
-        <td class="num">${g ? range(r.protein_g, " g") : range(r.protein_g_kg, " g/kg")}</td>
-        <td class="wide">${(fuelBy[r.date] || []).map((s) => `${esc(range(s.fuel.carbs_g_h, " g/h"))}`).join("<br>") || `<span class="muted">Water</span>`}</td></tr>`).join("");
+    const w = 520, h = 200, pad = { l: 36, r: 6, t: 10, b: 22 };
+    const vals = days.flatMap((r) => [r.intake?.carbs_g || 0, r.intake?.protein_g || 0, g ? r.carbs_g[1] : 0]);
+    const step = [50, 100, 200, 250, 500].find((s) => s * 4 >= Math.max(100, ...vals)) || 500;
+    const max = step * 4;
+    const band = (w - pad.l - pad.r) / days.length, bw = Math.min(14, band * 0.45);
+    const y = (v) => h - pad.b - (v / max) * (h - pad.t - pad.b);
+    let out = "";
+    for (let v = 0; v <= max; v += step) out += `<line class="gridline" x1="${pad.l}" x2="${w - pad.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    days.forEach((r, i) => {
+      const cx = pad.l + band * i + band / 2;
+      const tip = `${shortDate(r.date)}: ` + (r.intake ? `${r.intake.kcal ?? "–"} kcal, C ${r.intake.carbs_g ?? "–"} g, P ${r.intake.protein_g ?? "–"} g, F ${r.intake.fat_g ?? "–"} g` : "nothing logged");
+      out += `<g><title>${esc(tip)}</title><rect x="${cx - band / 2}" y="0" width="${band}" height="${h}" fill="transparent"/>`;
+      if (g) out += `<rect x="${cx - band * 0.4}" y="${y(r.carbs_g[1])}" width="${band * 0.8}" height="${y(r.carbs_g[0]) - y(r.carbs_g[1])}" rx="2" fill="var(--series-1-dim)"/>`;
+      const c = r.intake?.carbs_g, p = r.intake?.protein_g;
+      if (c != null) out += `<rect x="${cx - bw / 2}" y="${y(c)}" width="${bw}" height="${y(0) - y(c)}" rx="2" fill="var(--series-1)"/>`;
+      if (p != null) out += `<line x1="${cx - band * 0.4}" x2="${cx + band * 0.4}" y1="${y(p)}" y2="${y(p)}" stroke="var(--swim)" stroke-width="3" stroke-linecap="round"/>`;
+      out += `<text x="${cx}" y="${h - 6}" text-anchor="middle">${r.date === d.today ? "Today" : DOW[new Date(r.date + "T12:00:00").getDay()][0]}</text></g>`;
+    });
+    $("w-fuel-chart").innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Carbs and protein eaten per day vs carb target, last two weeks">${out}</svg>`;
   }
 })();
