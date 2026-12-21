@@ -44,5 +44,12 @@ const SCALE = 3, SQUARE_X = 52;   // the square starts 52 px into the 256 px sce
     fs.writeFileSync(path.join(OUT, `world-sq-${time}-${action}.png`), Buffer.from(square, "base64"));
   }
   await browser.close();
+  // Tell the widget the scenes exist (until then it shows the plain Bernie stills).
+  const feedPath = path.join(SITE, "widget.json");
+  if (fs.existsSync(feedPath)) {
+    const feed = JSON.parse(fs.readFileSync(feedPath, "utf8"));
+    feed.scenes = { season, mood, actions: ACTIONS, times: TIMES };
+    fs.writeFileSync(feedPath, JSON.stringify(feed, null, 1) + "\n");
+  }
   console.log(`widget scenes: ${season}, ${mood}, ${TIMES.length * ACTIONS.length * 2} images`);
 })().catch((e) => { console.error(e); process.exit(1); });
