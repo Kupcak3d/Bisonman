@@ -8,6 +8,8 @@
   const SEASON = { auto: "Auto", winter: "Winter chalet", summer: "Lake cottage" };
   const TIME = { auto: "Auto", day: "Day", dusk: "Dusk", night: "Night" };
   const q = new URLSearchParams(location.search);
+  // Settings start folded away; a shared link with settings opens them.
+  if ([...q.keys()].length) document.querySelector(".scene-controls").open = true;
   const pick = (v, opts, d) => (v in opts ? v : d);
 
   fetch("data.json", { cache: "no-store" }).then((r) => r.json()).catch(() => ({})).then((d) => {
