@@ -420,13 +420,13 @@
     }
   }
 
-  // A framed case on the wall with one medal per race he has finished. It sits
-  // between his chair and the fireplace, clear of his head and his "zzz".
+  // A framed case on the wall with one medal per race he has finished, placed
+  // clear of his head and his "zzz".
   const MEDAL = [["#fff0a0", "#e8c040", "#b08a20"], ["#ffffff", "#c8c8d0", "#8a8a96"], ["#f0b080", "#c87a40", "#8a4a20"]];
   const RIBBON = [["#2f8ae0", "#e0402a"], ["#e8ff3a", "#26262a"], ["#e0402a", "#ffffff"], ["#38bdf8", "#f472b6"]];
-  function medalCase(n, t) {
+  function medalCase(n, t, x0) {
     if (!n) return;
-    const cols = 4, cw = 10, x0 = 137, y0 = 10;
+    const cols = 4, cw = 10, y0 = 10;
     const rows = Math.ceil(n / cols), ch = Math.max(7, Math.min(12, Math.floor(40 / rows)));
     const w = cols * cw + 1, h = rows * ch + 2;
     rect(x0 - 2, y0 - 2, w + 4, h + 4, "#3a2010"); rect(x0 - 2, y0 - 2, w + 4, 1, "#8e5a34");
@@ -487,7 +487,10 @@
       lights = [];
       if (state.bison.action === "rest") {
         room(P, season, tod, t);
-        medalCase(state.medals || 0, t);
+        // Asleep on the rug his zzz rise towards the fireplace, so the case moves to
+        // the wall above him; reading in the chair, it hangs by the fireplace.
+        const asleep = ["tired", "exhausted"].includes(state.bison.mood);
+        medalCase(state.medals || 0, t, asleep ? 74 : 137);
         // the room is darker at night, but the fire and candles stay bright
         if (tod !== "day") { g.fillStyle = tod === "night" ? "rgba(10,6,20,0.35)" : "rgba(30,15,30,0.15)"; g.fillRect(0, 0, SW, SH); fireplace(t, true); }
         g.drawImage(sprite, OX, OY);

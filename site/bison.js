@@ -237,7 +237,8 @@
     ellipse(...at([10.5, 3.7]), 3, 2.8, A + 0.2, C.muzzle, "face");
     // beard hanging under the chin
     const sway = Math.sin(p.t * 5) * bounce * 0.8;
-    poly([at([-1, 5]), at([8, 7]), at([6 + sway, 11]), at([3.5 + sway, 16]), at([1 + sway, 11])], C.woolTip.base, "beard");
+    const bl = 11 + 5 * (p.beard ?? 1);                   // shorter when his chin is on the floor
+    poly([at([-1, 5]), at([8, 7]), at([6 + sway, 11]), at([3.5 + sway, bl]), at([1 + sway, 11])], C.woolTip.base, "beard");
     // woolly topknot, flattened under a cap or helmet
     const hat = gear.cap || gear.helmet;
     if (gear.cap) {
@@ -499,12 +500,10 @@
     return p;
   }
 
-  // Rest day: kicked back in a recliner. Rested, he reads and every so often nods
-  // off; tired or exhausted, he's out cold with the book on his chest.
+  // Rest day, rested: kicked back in a recliner with a book.
   function recliner(t, mood) {
     const p = base(mood, t);
-    const asleep = mood === "exhausted" || mood === "tired" || (t % 14) > 9;
-    const breathe = Math.sin(t * (asleep ? 1.3 : 2));
+    const breathe = Math.sin(t * 2);
     p.hip = [X0 + 2, G - 13];
     p.lean = -0.4;
     p.footF = [X0 + 20, G - 12];
@@ -512,26 +511,15 @@
     p.kneeF = p.kneeB = [0.2, -1];
     p.puff = breathe * 0.4;
     const sk = skeleton({ ...p, handF: [0, 0], handB: [0, 0] });
-    let book;
-    if (asleep) {
-      p.tilt = 0.15 + breathe * 0.05;
-      p.eye = "closed";
-      p.mouth = "";
-      p.fx = ["zzz"];
-      book = add(p.hip, [8, -5]);                           // open on his belly
-      p.handF = add(book, [-1, 2]);
-      p.handB = add(book, [2, 1]);
-    } else {
-      p.tilt = 0.55;                                         // looking down at the page
-      p.eye = "open";
-      p.mouth = "";
-      p.fx = [];
-      book = add(sk.head, [9, 12 + Math.sin(t * 1.5) * 0.5]);
-      p.handF = add(book, [-2, 2]);
-      p.handB = add(book, [2, 1.5]);
-    }
+    p.tilt = 0.55;                                           // looking down at the page
+    p.eye = "open";
+    p.mouth = "";
+    p.fx = [];
+    const book = add(sk.head, [9, 12 + Math.sin(t * 1.5) * 0.5]);
+    p.handF = add(book, [-2, 2]);
+    p.handB = add(book, [2, 1.5]);
     p.elbowF = p.elbowB = [0, 1];
-    const flip = !asleep && (t % 4) < 0.35;                  // turning a page
+    const flip = (t % 4) < 0.35;                             // turning a page
     const chairX = X0 + 2;
     p.propFirst = (sk) => {
       // The backrest follows his spine: a deep cushion that starts just inside the
@@ -551,12 +539,49 @@
       capsule([chairX - 7, G - 13], [chairX - 7, G - 6], 2.6, 2.6, C.chairDark, "armrest");
     };
     p.propFront = () => {
-      const tilt = asleep ? -0.2 : -0.5;
+      const tilt = -0.5;
       const at = (v) => add(book, rot(v, tilt));
       poly([at([-4, -2]), at([0, -1]), at([0, 3]), at([-4, 2])], C.white.base, "page");
       poly([at([0, -1]), at([4, -2]), at([4, 2]), at([0, 3])], flip ? C.white.sh : C.white.base, "page2");
       capsule(at([-4, 2.5]), at([0, 3.5]), 0.8, 0.8, C.book, "cover");
       capsule(at([0, 3.5]), at([4, 2.5]), 0.8, 0.8, C.book, "cover");
+    };
+    return p;
+  }
+
+  // Rest day, worn out: asleep on the floor the way a real bison sleeps, lying on
+  // his belly with his legs folded under him and his chin resting on his front
+  // hooves. His sides rise and fall, and every few seconds his tail flicks.
+  function curledUp(t, mood) {
+    const p = base(mood, t);
+    const breathe = Math.sin(t * 1.3);
+    p.lean = Math.PI / 2 - 0.08;                              // spine level, shoulders a touch higher
+    p.hip = [X0 - 6, G - 10];
+    p.puff = breathe * 0.5;
+    p.tilt = -0.62 + breathe * 0.03;                          // head down, chin on the hooves
+    p.eye = "closed";
+    p.mouth = "";
+    p.fx = ["zzz"];
+    // legs folded: knees forward under his belly, hooves tucked back by his rump
+    p.footF = [X0 - 9, G - 2];
+    p.footB = [X0 - 11, G - 3];
+    p.kneeF = p.kneeB = [1, 0.4];
+    const sk = skeleton({ ...p, handF: [0, 0], handB: [0, 0] });
+    // forearms flat on the floor, hooves together under his chin
+    const chin = add(sk.head, rot([7, 7], sk.headAng));
+    p.handF = [chin[0] - 1, G - 3];
+    p.handB = [chin[0] + 2, G - 3.5];
+    p.elbowF = p.elbowB = [0, 1];                             // elbows down on the floor
+    p.beard = 0.2;
+    p.lying = true;
+    const flick = Math.max(0, Math.sin((t % 5) * Math.PI * 1.6)) * ((t % 5) < 0.62 ? 1 : 0);
+    p.propBehind = (sk) => {
+      // tail: from the top of the rump, hanging down his back end, tip lifting in a flick
+      const at = (v) => add(sk.hip, rot(v, sk.lean));
+      const root = at([-3, 7]), mid = add(root, [-3, 3 - flick * 4]), tip = add(mid, [-1 - flick * 2, 4 - flick * 6]);
+      capsule(root, mid, 1.3, 1.1, C.fur, "tail");
+      capsule(mid, tip, 1.1, 0.9, C.fur, "tail");
+      ellipse(tip[0], tip[1] + 1, 1.8, 2.4, flick * -0.8, C.woolBack, "tail");
     };
     return p;
   }
@@ -693,7 +718,7 @@
       case "brick": return [[(t, m) => ride(t, m, false), 7], [jog, 5, both(dismount(sp), mount_(sp, 5))]];
       case "race": return [[swim, 5], [jog, 2, both(shoreBehind(sp), mount_(sp, 2))], [(t, m) => ride(t, m, true), 5],
         [jog, 5, both(dismount(sp), shoreAhead(sp, 5))]];
-      case "rest": return [[recliner, Infinity]];
+      case "rest": return [[mood === "tired" || mood === "exhausted" ? curledUp : recliner, Infinity]];
       case "recover": return mood === "fired_up" ? [[(t, m) => sitting(t, m, true), 7.5], [moodPose, 3.5]]
         : [[(t, m) => sitting(t, m, true), Infinity]];
       default: return [[jog, Infinity]];
@@ -881,6 +906,7 @@
     if ((state.mood === "tired" || state.mood === "exhausted") && !p.water && !p.bike) gear.hoodie = true;
     // The cap only goes on in the water and the helmet only on the bike; no bib in the water.
     if (!p.water) delete gear.cap;
+    if (p.lying) delete gear.bib;                              // it's under him
     else delete gear.bib;
     if (!p.bike) delete gear.helmet;
     if (p.parkedBike != null && !state.bare) {
