@@ -83,3 +83,12 @@ def test_summary_targets_in_grams_once_weight_is_known(monkeypatch):
     assert day["2026-12-22"]["carbs_g"] == [640, 800]
     assert s["carb_days_hit"] == [1, 1]
     assert "kg" not in json.dumps(s).replace("g_kg", "")  # body weight isn't published
+
+
+def test_bracketed_tokens_and_plain_dates_parse():
+    text = ("[ Dietary Calories ]|[ 2026-12-21T12:31:00-05:00 ]|[ 540 ]|[Cal]\n"
+            "[ Protein ]|[ Dec 21, 2026 at 1:05 PM ]|[ 63 ]|[g]\n"
+            "Carbohydrates|21 Dec 2026 at 13:05|80|g")
+    rows = n.parse_samples(text)
+    assert [(k, d, v) for k, d, _, v in rows] == [
+        ("kcal", "2026-12-21", 540), ("protein_g", "2026-12-21", 63), ("carbs_g", "2026-12-21", 80)]
