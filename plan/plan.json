@@ -1,0 +1,2650 @@
+{
+ "name": "Ironman 70.3 Training Plan",
+ "source": "",
+ "timezone": "America/Vancouver",
+ "swaps": [],
+ "done": [],
+ "addons": [],
+ "tests": [],
+ "race": {
+  "name": "Ironman 70.3",
+  "date": "2027-06-27",
+  "start": "2027-06-27T06:30:00-07:00",
+  "target": "5:59:00",
+  "legs": [
+   {
+    "key": "swim",
+    "name": "Swim",
+    "distance": "1.9 km",
+    "target": "40:00",
+    "note": "2:06/100 m"
+   },
+   {
+    "key": "t1",
+    "name": "T1",
+    "distance": "",
+    "target": "5:00"
+   },
+   {
+    "key": "bike",
+    "name": "Bike",
+    "distance": "90 km",
+    "target": "3:00:00",
+    "note": "75–80% FTP, climbs capped at 85%"
+   },
+   {
+    "key": "t2",
+    "name": "T2",
+    "distance": "",
+    "target": "3:00"
+   },
+   {
+    "key": "run",
+    "name": "Run",
+    "distance": "21.1 km",
+    "target": "2:11:00",
+    "note": "6:12/km"
+   }
+  ]
+ },
+ "athlete": {
+  "max_hr": 190,
+  "resting_hr": 55,
+  "guesses": {
+   "run_5k": "25:00",
+   "ftp": null,
+   "css": null,
+   "note": "First guesses from the Hyrox intervals until the week 2 tests are logged."
+  }
+ },
+ "phases": [
+  {
+   "name": "Recover and test",
+   "weeks": [
+    1,
+    2
+   ],
+   "goal": "One easy week after Hyrox, then swim CSS, FTP and 5 km tests to set every target."
+  },
+  {
+   "name": "Base",
+   "weeks": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "goal": "Aerobic volume in all three, run frequency up to 4 a week. Week 6 is lighter; week 10 retests."
+  },
+  {
+   "name": "Build",
+   "weeks": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ],
+   "goal": "Threshold work on the bike and run, longer rides with race-pace blocks. Week 14 is lighter; week 18 retests."
+  },
+  {
+   "name": "Race-specific",
+   "weeks": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "goal": "Race pace off the bike, open water from mid-May, full rehearsal Sat May 29. Run peaks at 55–60 km."
+  },
+  {
+   "name": "Taper",
+   "weeks": [
+    25,
+    26,
+    27
+   ],
+   "goal": "Cut volume ~30% then ~50%, keep some intensity, race Sun Jun 27."
+  }
+ ],
+ "weeks": [
+  {
+   "week": 1,
+   "monday": "2026-12-21",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "rest",
+     "kind": "rest",
+     "title": "Rest. Hyrox was 2 days ago.",
+     "minutes": 0
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Easy spin 45 min @ {ftp:55-65}",
+     "minutes": 45
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 5 km @ {run:easy}",
+     "minutes": 35,
+     "run_km": 5
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Easy swim 1500, mostly freestyle, some drills",
+     "minutes": 35,
+     "swim_m": 1500
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Easy ride 60 min @ {ftp:55-65}",
+     "minutes": 60
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Easy swim 1800 with drills",
+     "minutes": 40,
+     "swim_m": 1800
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Endurance ride 90 min @ {ftp:60-70}",
+     "minutes": 90
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 9 km @ {run:easy}",
+     "minutes": 60,
+     "run_km": 9
+    }
+   ]
+  },
+  {
+   "week": 2,
+   "monday": "2026-12-28",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 30 min: easy reintroduction, light loads",
+     "minutes": 30
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "test",
+     "title": "FTP test: 20 min warm-up, 5 min hard, 10 min easy, 20 min all-out. FTP = 95% of the 20 min average",
+     "minutes": 75
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 2 km @ {run:easy}",
+     "minutes": 15,
+     "run_km": 2
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "test",
+     "title": "5 km test: 15 min warm-up with strides, 5 km flat all-out, 10 min cool-down",
+     "minutes": 50,
+     "run_km": 10
+    },
+    {
+     "day": "thu",
+     "sport": "swim",
+     "kind": "test",
+     "title": "Swim CSS test: warm-up, 400 m all-out, 10 min easy, 200 m all-out",
+     "minutes": 45,
+     "swim_m": 2200
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Easy ride 60 min @ {ftp:55-65}",
+     "minutes": 60
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique swim 2000 (catch-up, fingertip drag, 6-kick)",
+     "minutes": 45,
+     "swim_m": 2000
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Endurance ride 2 h @ {ftp:65-72}",
+     "minutes": 120
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:easy}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 10 km @ {run:easy}",
+     "minutes": 65,
+     "run_km": 10
+    }
+   ]
+  },
+  {
+   "week": 3,
+   "monday": "2027-01-04",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "3 x 12 min @ {ftp:88-92}, 4 min easy",
+     "minutes": 75
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "Hills: 8 x 60 s uphill hard, jog down",
+     "minutes": 40,
+     "run_km": 7
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "10 x 100 @ {css:+3}, 15 s rest",
+     "minutes": 48,
+     "swim_m": 2400
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Endurance ride 75 min @ {ftp:65-72}",
+     "minutes": 75
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 5 km @ {run:easy}",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 3 x 400 steady",
+     "minutes": 48,
+     "swim_m": 2400
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 4 km @ {run:easy}",
+     "minutes": 25,
+     "run_km": 4
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 2:00 @ {ftp:65-72}",
+     "minutes": 120
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:easy}, 2 km",
+     "minutes": 10,
+     "run_km": 2
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 12 km @ {run:easy}",
+     "minutes": 80,
+     "run_km": 12
+    }
+   ]
+  },
+  {
+   "week": 4,
+   "monday": "2027-01-11",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "3 x 15 min @ {ftp:88-92}, 5 min easy",
+     "minutes": 80
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "Hills: 10 x 60 s uphill hard, jog down",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "8 x 150 @ {css:+3}, 15 s rest",
+     "minutes": 50,
+     "swim_m": 2500
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Endurance ride 75 min @ {ftp:65-72}",
+     "minutes": 75
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 5 km @ {run:easy}",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 4 x 400 steady",
+     "minutes": 52,
+     "swim_m": 2600
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 5 km @ {run:easy}",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 2:15 @ {ftp:65-72}",
+     "minutes": 135
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:easy}, 2 km",
+     "minutes": 10,
+     "run_km": 2
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 13 km @ {run:easy}",
+     "minutes": 85,
+     "run_km": 13
+    }
+   ]
+  },
+  {
+   "week": 5,
+   "monday": "2027-01-18",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "2 x 20 min @ {ftp:88-92}, 5 min easy",
+     "minutes": 85
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "3 x 8 min @ {run:tempo}, 2 min jog",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "8 x 200 @ {css:+3}, 20 s rest",
+     "minutes": 56,
+     "swim_m": 2800
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Endurance ride 75 min @ {ftp:65-72}",
+     "minutes": 75
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 3 x 600 steady",
+     "minutes": 56,
+     "swim_m": 2800
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 5 km @ {run:easy}",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 2:30 @ {ftp:65-72}",
+     "minutes": 150
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:easy}, 3 km",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 14 km @ {run:easy}",
+     "minutes": 90,
+     "run_km": 14
+    }
+   ]
+  },
+  {
+   "week": 6,
+   "monday": "2027-01-25",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Easy spin with 5 x 1 min high cadence",
+     "minutes": 60
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Strides: 6 x 20 s fast inside an easy run",
+     "minutes": 35,
+     "run_km": 6
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 6 x 100 @ {css:+3}",
+     "minutes": 40,
+     "swim_m": 2000
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Endurance ride 60 min @ {ftp:65-72}",
+     "minutes": 60
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 5 km @ {run:easy}",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Easy 2000 steady",
+     "minutes": 40,
+     "swim_m": 2000
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 4 km @ {run:easy}",
+     "minutes": 25,
+     "run_km": 4
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 1:45 @ {ftp:65-72}",
+     "minutes": 105
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:easy}, 2 km",
+     "minutes": 10,
+     "run_km": 2
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 11 km @ {run:easy}",
+     "minutes": 75,
+     "run_km": 11
+    }
+   ]
+  },
+  {
+   "week": 7,
+   "monday": "2027-02-01",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "4 x 10 min @ {ftp:91-95}, 4 min easy",
+     "minutes": 90
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 2 km @ {run:easy}",
+     "minutes": 15,
+     "run_km": 2
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "3 x 10 min @ {run:tempo}, 2 min jog",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "6 x 300 @ {css:+3}, 20 s rest",
+     "minutes": 60,
+     "swim_m": 3000
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Endurance ride 75 min @ {ftp:65-72}",
+     "minutes": 75
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 2 x 1000 steady",
+     "minutes": 60,
+     "swim_m": 3000
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 5 km @ {run:easy}",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 2:45 @ {ftp:65-72}",
+     "minutes": 165
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:easy}, 3 km",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 15 km @ {run:easy}",
+     "minutes": 100,
+     "run_km": 15
+    }
+   ]
+  },
+  {
+   "week": 8,
+   "monday": "2027-02-08",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "3 x 15 min @ {ftp:91-95}, 5 min easy",
+     "minutes": 90
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 2 km @ {run:easy}",
+     "minutes": 15,
+     "run_km": 2
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "5 x 1 km @ {run:threshold}, 90 s jog",
+     "minutes": 55,
+     "run_km": 9
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "5 x 400 @ {css:+4}, 30 s rest",
+     "minutes": 60,
+     "swim_m": 3000
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Endurance ride 75 min @ {ftp:65-72}",
+     "minutes": 75
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 1500 continuous",
+     "minutes": 60,
+     "swim_m": 3000
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 3:00 @ {ftp:65-72}",
+     "minutes": 180
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:easy}, 3 km",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 16 km @ {run:easy}",
+     "minutes": 105,
+     "run_km": 16
+    }
+   ]
+  },
+  {
+   "week": 9,
+   "monday": "2027-02-15",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "2 x 25 min @ {ftp:88-92}, 5 min easy",
+     "minutes": 95
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 2 km @ {run:easy}",
+     "minutes": 15,
+     "run_km": 2
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "2 x 15 min @ {run:tempo}, 3 min jog",
+     "minutes": 60,
+     "run_km": 10
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "10 x 200 @ {css:+2}, 20 s rest",
+     "minutes": 64,
+     "swim_m": 3200
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Endurance ride 75 min @ {ftp:65-72}",
+     "minutes": 75
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 7 km @ {run:easy}",
+     "minutes": 45,
+     "run_km": 7
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 2000 continuous",
+     "minutes": 64,
+     "swim_m": 3200
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 3:15 @ {ftp:65-72}",
+     "minutes": 195
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:easy}, 3 km",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 17 km @ {run:easy}",
+     "minutes": 110,
+     "run_km": 17
+    }
+   ]
+  },
+  {
+   "week": 10,
+   "monday": "2027-02-22",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 30 min, lighter",
+     "minutes": 30
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "test",
+     "title": "FTP retest: same protocol as week 2",
+     "minutes": 75
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 2 km @ {run:easy}",
+     "minutes": 15,
+     "run_km": 2
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "test",
+     "title": "5 km retest: flat course, same warm-up as week 2",
+     "minutes": 50,
+     "run_km": 10
+    },
+    {
+     "day": "thu",
+     "sport": "swim",
+     "kind": "test",
+     "title": "Swim CSS retest: 400 m and 200 m all-out",
+     "minutes": 45,
+     "swim_m": 2400
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Easy ride 60 min @ {ftp:55-65}",
+     "minutes": 60
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique swim 2200",
+     "minutes": 45,
+     "swim_m": 2200
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Endurance ride 2:00 @ {ftp:65-72}",
+     "minutes": 120
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:easy}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 13 km @ {run:easy}",
+     "minutes": 85,
+     "run_km": 13
+    }
+   ]
+  },
+  {
+   "week": 11,
+   "monday": "2027-03-01",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "4 x 8 min @ {ftp:95-100}, 4 min easy",
+     "minutes": 90
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 2 km @ {run:easy}",
+     "minutes": 15,
+     "run_km": 2
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "6 x 1 km @ {run:threshold}, 90 s jog",
+     "minutes": 55,
+     "run_km": 9
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "4 x 400 @ {css:+2}, 30 s rest",
+     "minutes": 60,
+     "swim_m": 3000
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Ride 90 min @ {ftp:65-72} with 3 x 15 min @ {ftp:76-82}",
+     "minutes": 90
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 7 km @ {run:easy}",
+     "minutes": 45,
+     "run_km": 7
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 3 x 800 steady",
+     "minutes": 64,
+     "swim_m": 3200
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 3:15 @ {ftp:65-72} with 2 x 30 min @ {ftp:75-80}",
+     "minutes": 195
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:race}, 4 km",
+     "minutes": 25,
+     "run_km": 4
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 16 km @ {run:easy}",
+     "minutes": 105,
+     "run_km": 16
+    }
+   ]
+  },
+  {
+   "week": 12,
+   "monday": "2027-03-08",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "5 x 5 min @ {ftp:106-110}, 5 min easy",
+     "minutes": 90
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 2 km @ {run:easy}",
+     "minutes": 15,
+     "run_km": 2
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "3 x 2 km @ {run:threshold}, 2 min jog",
+     "minutes": 60,
+     "run_km": 10
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "8 x 200 @ {css:+1}, 20 s rest",
+     "minutes": 64,
+     "swim_m": 3200
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Ride 90 min @ {ftp:65-72} with 3 x 15 min @ {ftp:76-82}",
+     "minutes": 90
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 7 km @ {run:easy}",
+     "minutes": 45,
+     "run_km": 7
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 2200 continuous",
+     "minutes": 68,
+     "swim_m": 3400
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 3:30 @ {ftp:65-72} with 2 x 30 min @ {ftp:75-80}",
+     "minutes": 210
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:race}, 5 km",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 17 km @ {run:easy}",
+     "minutes": 110,
+     "run_km": 17
+    }
+   ]
+  },
+  {
+   "week": 13,
+   "monday": "2027-03-15",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "3 x 12 min @ {ftp:95-100}, 4 min easy",
+     "minutes": 95
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 2 km @ {run:easy}",
+     "minutes": 15,
+     "run_km": 2
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "25 min @ {run:tempo}",
+     "minutes": 60,
+     "run_km": 10
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "5 x 400 @ {css:+2}, 30 s rest",
+     "minutes": 66,
+     "swim_m": 3300
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Ride 90 min @ {ftp:65-72} with 3 x 15 min @ {ftp:76-82}",
+     "minutes": 90
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 2 x 1200 steady",
+     "minutes": 70,
+     "swim_m": 3500
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 7 km @ {run:easy}",
+     "minutes": 45,
+     "run_km": 7
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 3:45 @ {ftp:65-72} with 2 x 30 min @ {ftp:75-80}",
+     "minutes": 225
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:race}, 5 km",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 18 km @ {run:easy}, last 3 km @ {run:race}",
+     "minutes": 120,
+     "run_km": 18
+    }
+   ]
+  },
+  {
+   "week": 14,
+   "monday": "2027-03-22",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Easy spin with 6 x 1 min high cadence",
+     "minutes": 60
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 2 km @ {run:easy}",
+     "minutes": 15,
+     "run_km": 2
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Strides: 8 x 20 s fast inside an easy run",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 8 x 100 @ {css:+2}",
+     "minutes": 48,
+     "swim_m": 2400
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Endurance ride 60 min @ {ftp:65-72}",
+     "minutes": 60
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Easy 2200 steady",
+     "minutes": 44,
+     "swim_m": 2200
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 5 km @ {run:easy}",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 2:30 @ {ftp:65-72}",
+     "minutes": 150
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:easy}, 3 km",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 14 km @ {run:easy}",
+     "minutes": 90,
+     "run_km": 14
+    }
+   ]
+  },
+  {
+   "week": 15,
+   "monday": "2027-03-29",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "3 x 15 min @ {ftp:95-100}, 5 min easy",
+     "minutes": 100
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:easy}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "4 x 2 km @ {run:threshold}, 2 min jog",
+     "minutes": 65,
+     "run_km": 11
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "6 x 400 @ {css:+2}, 30 s rest",
+     "minutes": 70,
+     "swim_m": 3500
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Ride 90 min @ {ftp:65-72} with 3 x 15 min @ {ftp:76-82}",
+     "minutes": 90
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 2500 continuous",
+     "minutes": 72,
+     "swim_m": 3600
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 7 km @ {run:easy}",
+     "minutes": 45,
+     "run_km": 7
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 3:45 @ {ftp:65-72} with 2 x 30 min @ {ftp:75-80}",
+     "minutes": 225
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:race}, 5 km",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 18 km @ {run:easy}, last 3 km @ {run:race}",
+     "minutes": 120,
+     "run_km": 18
+    }
+   ]
+  },
+  {
+   "week": 16,
+   "monday": "2027-04-05",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "6 x 5 min @ {ftp:106-110}, 4 min easy",
+     "minutes": 95
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:easy}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "2 x 20 min @ {run:tempo}, 3 min jog",
+     "minutes": 70,
+     "run_km": 12
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "12 x 200 @ {css:+1}, 20 s rest",
+     "minutes": 72,
+     "swim_m": 3600
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Ride 90 min @ {ftp:65-72} with 3 x 15 min @ {ftp:76-82}",
+     "minutes": 90
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 3 x 1000 steady",
+     "minutes": 76,
+     "swim_m": 3800
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 7 km @ {run:easy}",
+     "minutes": 45,
+     "run_km": 7
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 4:00 @ {ftp:65-72} with 2 x 30 min @ {ftp:75-80}",
+     "minutes": 240
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:race}, 5 km",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 19 km @ {run:easy}, last 3 km @ {run:race}",
+     "minutes": 125,
+     "run_km": 19
+    }
+   ]
+  },
+  {
+   "week": 17,
+   "monday": "2027-04-12",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 40 min: single-leg squats, deadlifts, calf raises, core",
+     "minutes": 40
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "2 x 20 min @ {ftp:95-100}, 5 min easy",
+     "minutes": 100
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:easy}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "4 x 2 km @ {run:threshold}, 2 min jog",
+     "minutes": 70,
+     "run_km": 12
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "4 x 600 @ {css:+2}, 30 s rest",
+     "minutes": 72,
+     "swim_m": 3600
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Ride 90 min @ {ftp:65-72} with 3 x 15 min @ {ftp:76-82}",
+     "minutes": 90
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 3000 continuous",
+     "minutes": 76,
+     "swim_m": 3800
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 4:00 @ {ftp:65-72} with 2 x 30 min @ {ftp:75-80}",
+     "minutes": 240
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:race}, 5 km",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 20 km @ {run:easy}, last 3 km @ {run:race}",
+     "minutes": 130,
+     "run_km": 20
+    }
+   ]
+  },
+  {
+   "week": 18,
+   "monday": "2027-04-19",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Strength 30 min, lighter",
+     "minutes": 30
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "test",
+     "title": "FTP retest: same protocol as week 2",
+     "minutes": 75
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 2 km @ {run:easy}",
+     "minutes": 15,
+     "run_km": 2
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "test",
+     "title": "5 km retest: flat course, same warm-up as week 2",
+     "minutes": 50,
+     "run_km": 10
+    },
+    {
+     "day": "thu",
+     "sport": "swim",
+     "kind": "test",
+     "title": "Swim CSS retest: 400 m and 200 m all-out",
+     "minutes": 45,
+     "swim_m": 2400
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Easy ride 60 min @ {ftp:55-65}",
+     "minutes": 60
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique swim 2200",
+     "minutes": 45,
+     "swim_m": 2200
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Endurance ride 2:30 @ {ftp:65-72}",
+     "minutes": 150
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:easy}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 15 km @ {run:easy}",
+     "minutes": 100,
+     "run_km": 15
+    }
+   ]
+  },
+  {
+   "week": 19,
+   "monday": "2027-04-26",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Mobility 30 min + optional easy swim 1500",
+     "minutes": 30
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "2 x 30 min @ {ftp:80-85}, 5 min easy",
+     "minutes": 110
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:easy}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "3 x 3 km @ {run:race}, 2 min jog",
+     "minutes": 70,
+     "run_km": 12
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "3 x 800 @ {css:+2}, 30 s rest",
+     "minutes": 72,
+     "swim_m": 3600
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Ride 75 min @ {ftp:65-72} with 3 x 15 min @ {ftp:76-82}",
+     "minutes": 75
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 3000 continuous",
+     "minutes": 76,
+     "swim_m": 3800
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 3:45 @ {ftp:65-72}, middle 90 min @ {ftp:75-80}, race fuelling",
+     "minutes": 225
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:race}, 6 km",
+     "minutes": 35,
+     "run_km": 6
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 19 km @ {run:easy}, last 3 km @ {run:race}",
+     "minutes": 125,
+     "run_km": 19
+    }
+   ]
+  },
+  {
+   "week": 20,
+   "monday": "2027-05-03",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Mobility 30 min + optional easy swim 1500",
+     "minutes": 30
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "3 x 20 min @ {ftp:80-85}, 5 min easy",
+     "minutes": 110
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:easy}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "4 x 2 km @ {run:threshold}, 2 min jog",
+     "minutes": 70,
+     "run_km": 12
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "10 x 200 @ {css:+1}, 20 s rest",
+     "minutes": 72,
+     "swim_m": 3600
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Ride 75 min @ {ftp:65-72} with 3 x 15 min @ {ftp:76-82}",
+     "minutes": 75
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 2 x 1500 @ race effort",
+     "minutes": 76,
+     "swim_m": 3800
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 4:00 @ {ftp:65-72}, middle 90 min @ {ftp:75-80}, race fuelling",
+     "minutes": 240
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:race}, 7 km",
+     "minutes": 45,
+     "run_km": 7
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 20 km @ {run:easy}, last 3 km @ {run:race}",
+     "minutes": 130,
+     "run_km": 20
+    }
+   ]
+  },
+  {
+   "week": 21,
+   "monday": "2027-05-10",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Mobility 30 min + optional easy swim 1500",
+     "minutes": 30
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "2 x 30 min @ {ftp:80-85}, 5 min easy",
+     "minutes": 110
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:easy}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "2 x 5 km @ {run:race}, 3 min jog",
+     "minutes": 70,
+     "run_km": 12
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "4 x 500 @ {css:+2}, 30 s rest",
+     "minutes": 70,
+     "swim_m": 3500
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Ride 75 min @ {ftp:65-72} with 3 x 15 min @ {ftp:76-82}",
+     "minutes": 75
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 9 km @ {run:easy}",
+     "minutes": 60,
+     "run_km": 9
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "open_water",
+     "title": "Open water: 2 x 15 min race effort, sighting every 6 strokes",
+     "minutes": 45,
+     "swim_m": 2000
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 4:15 @ {ftp:65-72}, middle 90 min @ {ftp:75-80}, race fuelling",
+     "minutes": 255
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:race}, 7 km",
+     "minutes": 45,
+     "run_km": 7
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 21 km @ {run:easy}, last 3 km @ {run:race}",
+     "minutes": 140,
+     "run_km": 21
+    }
+   ]
+  },
+  {
+   "week": 22,
+   "monday": "2027-05-17",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Mobility 30 min + optional easy swim 1500",
+     "minutes": 30
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Easy spin with 6 x 1 min high cadence",
+     "minutes": 75
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:easy}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Strides: 8 x 20 s fast inside an easy run",
+     "minutes": 55,
+     "run_km": 9
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Technique + 8 x 100 @ {css:+2}",
+     "minutes": 52,
+     "swim_m": 2600
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Endurance ride 60 min @ {ftp:65-72}",
+     "minutes": 60
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 7 km @ {run:easy}",
+     "minutes": 45,
+     "run_km": 7
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "open_water",
+     "title": "Open water: 30 min easy, practise sighting and wetsuit exit",
+     "minutes": 45,
+     "swim_m": 2000
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 3:00 @ {ftp:65-72}",
+     "minutes": 180
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:easy}, 5 km",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 16 km @ {run:easy}",
+     "minutes": 105,
+     "run_km": 16
+    }
+   ]
+  },
+  {
+   "week": 23,
+   "monday": "2027-05-24",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Mobility 30 min",
+     "minutes": 30
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "3 x 15 min @ {ftp:80-85}, 5 min easy",
+     "minutes": 90
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 4 km @ {run:race}",
+     "minutes": 25,
+     "run_km": 4
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "4 x 2 km @ {run:threshold}, 2 min jog",
+     "minutes": 85,
+     "run_km": 14
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "4 x 400 @ {css:+2}, 30 s rest",
+     "minutes": 60,
+     "swim_m": 3000
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "thu",
+     "sport": "swim",
+     "kind": "open_water",
+     "title": "Open water 30 min easy in your race wetsuit",
+     "minutes": 30,
+     "swim_m": 1500
+    },
+    {
+     "day": "fri",
+     "sport": "rest",
+     "kind": "rest",
+     "title": "Rest. Lay out race kit and nutrition for tomorrow.",
+     "minutes": 0
+    },
+    {
+     "day": "sat",
+     "sport": "brick",
+     "kind": "rehearsal",
+     "title": "Full rehearsal: open water 1900 m, 90 km @ {ftp:75-80}, run 12 km @ {run:race}. Race-morning routine, race kit, race fuelling.",
+     "minutes": 330,
+     "run_km": 12,
+     "swim_m": 1900
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Recovery run 6 km very easy, or a walk",
+     "minutes": 40,
+     "run_km": 6
+    }
+   ]
+  },
+  {
+   "week": 24,
+   "monday": "2027-05-31",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Mobility 30 min + optional easy swim 1500",
+     "minutes": 30
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "2 x 30 min @ {ftp:80-85}, 5 min easy",
+     "minutes": 105
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:easy}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "3 x 3 km @ {run:race}, 2 min jog",
+     "minutes": 70,
+     "run_km": 12
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "3 x 800 @ {css:+2}, 30 s rest",
+     "minutes": 68,
+     "swim_m": 3400
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Ride 75 min @ {ftp:65-72} with 3 x 15 min @ {ftp:76-82}",
+     "minutes": 75
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 8 km @ {run:easy}",
+     "minutes": 50,
+     "run_km": 8
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "open_water",
+     "title": "Open water: 1900 m at race effort",
+     "minutes": 45,
+     "swim_m": 2000
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 7 km @ {run:easy}",
+     "minutes": 45,
+     "run_km": 7
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Long ride 4:00 @ {ftp:65-72}, middle 90 min @ {ftp:75-80}, race fuelling",
+     "minutes": 240
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike @ {run:race}, 7 km",
+     "minutes": 45,
+     "run_km": 7
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 18 km @ {run:easy}, last 3 km @ {run:race}",
+     "minutes": 120,
+     "run_km": 18
+    }
+   ]
+  },
+  {
+   "week": 25,
+   "monday": "2027-06-07",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "strength",
+     "kind": "strength",
+     "title": "Mobility 30 min",
+     "minutes": 30
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "2 x 20 min @ {ftp:80-85}, 5 min easy",
+     "minutes": 85
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:race}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "3 x 1.5 km @ {run:threshold}, 2 min jog",
+     "minutes": 60,
+     "run_km": 9
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "8 x 200 @ {css:+2}, 20 s rest",
+     "minutes": 55,
+     "swim_m": 2800
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Endurance ride 60 min @ {ftp:65-72}",
+     "minutes": 60
+    },
+    {
+     "day": "thu",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "open_water",
+     "title": "Open water 1500 m with 6 x 1 min race effort",
+     "minutes": 40,
+     "swim_m": 1500
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 5 km @ {run:easy}",
+     "minutes": 35,
+     "run_km": 5
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Ride 3 h @ {ftp:65-72} with 45 min @ {ftp:75-80}",
+     "minutes": 180
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 5 km @ {run:race}",
+     "minutes": 30,
+     "run_km": 5
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 13 km @ {run:easy}",
+     "minutes": 85,
+     "run_km": 13
+    }
+   ]
+  },
+  {
+   "week": 26,
+   "monday": "2027-06-14",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "rest",
+     "kind": "rest",
+     "title": "Rest",
+     "minutes": 0
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "4 x 8 min @ {ftp:80-85}, 4 min easy",
+     "minutes": 70
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:race}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "intervals",
+     "title": "4 x 1 km @ {run:threshold}, 90 s jog",
+     "minutes": 55,
+     "run_km": 9
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "intervals",
+     "title": "6 x 200 @ {css:+2}, 20 s rest",
+     "minutes": 45,
+     "swim_m": 2400
+    },
+    {
+     "day": "thu",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Easy ride 60 min @ {ftp:60-70}",
+     "minutes": 60
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "open_water",
+     "title": "Open water 1200 m, a few race-start efforts",
+     "minutes": 35,
+     "swim_m": 1200
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km @ {run:easy}",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "long",
+     "title": "Ride 2 h @ {ftp:65-72} with 3 x 10 min @ {ftp:75-80}",
+     "minutes": 120
+    },
+    {
+     "day": "sat",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 3 km @ {run:race}",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "sun",
+     "sport": "run",
+     "kind": "long",
+     "title": "Long run 10 km @ {run:easy}",
+     "minutes": 65,
+     "run_km": 10
+    }
+   ]
+  },
+  {
+   "week": 27,
+   "monday": "2027-06-21",
+   "sessions": [
+    {
+     "day": "mon",
+     "sport": "rest",
+     "kind": "rest",
+     "title": "Rest",
+     "minutes": 0
+    },
+    {
+     "day": "tue",
+     "sport": "bike",
+     "kind": "intervals",
+     "title": "45 min with 3 x 3 min @ {ftp:80-85}",
+     "minutes": 45
+    },
+    {
+     "day": "tue",
+     "sport": "run",
+     "kind": "brick",
+     "title": "Run off the bike 2 km @ {run:race}",
+     "minutes": 15,
+     "run_km": 2
+    },
+    {
+     "day": "wed",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Easy run 6 km with 4 x 20 s strides",
+     "minutes": 40,
+     "run_km": 6
+    },
+    {
+     "day": "wed",
+     "sport": "swim",
+     "kind": "easy",
+     "title": "Swim 1500 with 4 x 100 @ {css:+2}",
+     "minutes": 35,
+     "swim_m": 1500
+    },
+    {
+     "day": "thu",
+     "sport": "rest",
+     "kind": "rest",
+     "title": "Travel day. Rest, hydrate.",
+     "minutes": 0
+    },
+    {
+     "day": "fri",
+     "sport": "swim",
+     "kind": "open_water",
+     "title": "Open water 15 min on the course",
+     "minutes": 15,
+     "swim_m": 700
+    },
+    {
+     "day": "fri",
+     "sport": "run",
+     "kind": "easy",
+     "title": "Shakeout run 3 km with strides",
+     "minutes": 20,
+     "run_km": 3
+    },
+    {
+     "day": "sat",
+     "sport": "bike",
+     "kind": "easy",
+     "title": "Bike check: 20 min with 3 x 1 min @ {ftp:80-85}. Rack the bike.",
+     "minutes": 20
+    },
+    {
+     "day": "sun",
+     "sport": "race",
+     "kind": "race",
+     "title": "Race day: 1.9 km swim, 90 km bike @ {ftp:75-80}, 21.1 km run @ {run:race}",
+     "minutes": 359,
+     "run_km": 21.1,
+     "swim_m": 1900
+    }
+   ]
+  }
+ ]
+}
