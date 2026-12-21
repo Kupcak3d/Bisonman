@@ -20,6 +20,7 @@ daily carbs scale with the day's training time, protein stays at ~1.8 g/kg, and 
 of 75 min or more get an in-session carb target per hour.
 """
 import json
+import os
 import re
 import sys
 from datetime import date, datetime, timedelta
@@ -166,13 +167,29 @@ def ingest(event_path, file=FILE):
 
 # ---------- summary for the dashboard ----------
 
+def reference_weight(kg, height_cm):
+    """The weight that g/kg targets multiply. For a heavier build, per-kg guidance
+    (written for lean endurance athletes) overshoots, so above 120% of ideal body
+    weight use the adjusted body weight: ideal + 40% of the excess. Ideal weight is
+    the Devine formula (50 kg + 2.3 kg per inch over 5 ft). Without a height, the
+    measured weight is used."""
+    if not kg or not height_cm:
+        return kg
+    ideal = 50 + 2.3 * (height_cm / 2.54 - 60)
+    return ideal + 0.4 * (kg - ideal) if kg > ideal * 1.2 else kg
+
+
 def summary(store, sessions, activities, plan, today, back=14, ahead=7):
     """Daily targets and intake from `back` days ago to `ahead` days out.
 
-    Body weight comes from Apple Health (MacroFactor's weigh-ins), else
-    plan["athlete"]["weight_kg"]. Without either, targets are in g/kg only.
-    The weight itself isn't published, only the gram targets it produces."""
-    w = (store.get("weight") or {}).get("kg") or plan["athlete"].get("weight_kg")
+    Gram targets are published only when plan["athlete"]["fuel_in_grams"] is true,
+    since the dashboard is public and grams give away body weight. Weight comes from
+    Apple Health (MacroFactor's weigh-ins); height from the HEIGHT_CM secret, which
+    switches heavier builds to an adjusted reference weight. Neither is published."""
+    w = None
+    if plan["athlete"].get("fuel_in_grams"):
+        h = float(os.environ.get("HEIGHT_CM") or 0) or None
+        w = reference_weight((store.get("weight") or {}).get("kg"), h)
     days_in = store.get("days", {})
     moved = {}
     for a in activities:

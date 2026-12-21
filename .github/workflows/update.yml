@@ -60,6 +60,7 @@ jobs:
           STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN }}
           GITHUB_TOKEN: ${{ github.token }}
+          HEIGHT_CM: ${{ secrets.HEIGHT_CM }}
         run: python -m bisonman.build
 
       - uses: actions/cache/save@v4

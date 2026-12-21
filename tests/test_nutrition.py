@@ -56,8 +56,22 @@ def test_session_fuel_only_for_long_sessions():
     assert n.session_fuel({"sport": "bike", "kind": "long", "minutes": 180})["carbs_g_h"] == [60, 90]
 
 
-def test_summary_targets_in_grams_once_weight_is_known():
-    plan = {"athlete": {}}
+def test_reference_weight_adjusts_only_heavier_builds():
+    assert n.reference_weight(70, 180) == 70
+    assert n.reference_weight(70, None) == 70
+    ideal = 50 + 2.3 * (190 / 2.54 - 60)
+    assert round(n.reference_weight(120, 190), 1) == round(ideal + 0.4 * (120 - ideal), 1)
+
+
+def test_grams_stay_off_until_opted_in():
+    store = {"weight": {"kg": 80, "at": "x"}}
+    s = n.summary(store, [], [], {"athlete": {}}, date(2026, 12, 21))
+    assert not s["has_weight"] and "carbs_g" not in s["days"][0]
+
+
+def test_summary_targets_in_grams_once_weight_is_known(monkeypatch):
+    monkeypatch.delenv("HEIGHT_CM", raising=False)
+    plan = {"athlete": {"fuel_in_grams": True}}
     sessions = [{"date": "2026-12-22", "sport": "bike", "kind": "long", "minutes": 180, "hard": False}]
     acts = [{"date": "2026-12-19", "moving_s": 3600}]
     s = n.summary({"days": {"2026-12-19": {"carbs_g": 400}}}, sessions, acts, plan, date(2026, 12, 21))

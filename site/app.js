@@ -464,7 +464,7 @@ function renderFuel(d) {
   const past = n.days.filter((r) => r.date <= d.today);
   const ahead = n.days.filter((r) => r.date >= d.today);
   const hint = [];
-  if (!n.has_weight) hint.push(`Targets are per kg until a weigh-in reaches Apple Health (or set <code>athlete.weight_kg</code> in the plan).`);
+  if (!n.has_weight) hint.push(`Targets are per kg of body weight.`);
   if (n.updated_at) hint.push(`Last sync from your phone ${esc(n.updated_at.replace("T", " "))}.`);
   else hint.push(`No intake yet: set up the <a href="https://github.com/${esc(d.repo || "Kupcak3d/Bisonman")}/blob/main/docs/nutrition-shortcut.md">iOS Shortcut</a>.`);
   if (n.carb_days_hit) hint.push(`Carbs on target ${n.carb_days_hit[0]} of the last ${n.carb_days_hit[1]} logged days.`);
