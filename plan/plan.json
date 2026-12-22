@@ -49,6 +49,7 @@
  },
  "athlete": {
   "fuel_in_grams": true,
+  "protein_goal_g": 200,
   "height_cm": 185,
   "weight_kg": 108.9,
   "races_completed": 11,

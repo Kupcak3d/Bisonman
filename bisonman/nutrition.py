@@ -252,6 +252,13 @@ def summary(store, sessions, activities, plan, today, back=14, ahead=7):
             row["carbs_g"] = [round(lo * w / 10) * 10, round(hi * w / 10) * 10]
             row["protein_g"] = [round(PROTEIN_G_KG[0] * w / 5) * 5, round(PROTEIN_G_KG[1] * w / 5) * 5]
             row["kcal_goal"] = kcal_goal(row, w, plan["athlete"].get("kcal_goal"))
+            row["fat_g"] = round(FAT_G_KG * w)
+            fixed_p = plan["athlete"].get("protein_goal_g")
+            if fixed_p:
+                # A fixed protein goal trades calories with fat, so calories and carbs don't move.
+                extra = fixed_p - (row["protein_g"][0] + row["protein_g"][1]) / 2
+                row["protein_g"] = [fixed_p - 10, fixed_p + 10]
+                row["fat_g"] = max(0, round(FAT_G_KG * w - 4 * extra / 9))
         if d in days_in and i <= 0:
             row["intake"] = days_in[d]
         rows.append(row)

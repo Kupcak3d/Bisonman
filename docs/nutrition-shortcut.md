@@ -107,5 +107,7 @@ only the newest, which already holds the whole week.
   rest 3–4 g/kg · under 1 h 4–5 · 1–2 h 5–7 · 2–3 h 6–8 · 3 h+ 8–10. Protein 1.6–2.0 g/kg every day.
 - Calorie goal: the middle of the carb and protein ranges at 4 kcal/g plus fat at 1 g/kg (9 kcal/g).
   To use a fixed number instead (such as MacroFactor's target), set `athlete.kcal_goal` in `plan/plan.json`.
+- `athlete.protein_goal_g` sets a fixed protein goal (±10 g). The extra calories come out of fat,
+  so the calorie and carb goals stay the same.
 - Sessions of 75 min or more get in-session fueling: 30–60 g carbs/h, or 60–90 g/h for 2.5 h+,
   bricks and races. Use the long rides to train your gut up to race day's 80–90 g/h.

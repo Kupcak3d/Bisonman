@@ -105,3 +105,13 @@ def test_kcal_goal_follows_macros_unless_fixed():
     row = {"carbs_g": [400, 560], "protein_g": [130, 160]}
     assert n.kcal_goal(row, 80) == round((4 * 480 + 4 * 145 + 9 * 80) / 50) * 50
     assert n.kcal_goal(row, 80, fixed=2900) == 2900
+
+
+def test_fixed_protein_goal_comes_out_of_fat(monkeypatch):
+    monkeypatch.delenv("HEIGHT_CM", raising=False)
+    sessions = [{"date": "2026-12-22", "sport": "run", "kind": "easy", "minutes": 60, "hard": False}]
+    base = {"fuel_in_grams": True, "weight_kg": 80}
+    a = n.summary({}, sessions, [], {"athlete": base}, date(2026, 12, 21))["days"][15]
+    b = n.summary({}, sessions, [], {"athlete": dict(base, protein_goal_g=200)}, date(2026, 12, 21))["days"][15]
+    assert b["protein_g"] == [190, 210] and b["kcal_goal"] == a["kcal_goal"] and b["carbs_g"] == a["carbs_g"]
+    assert b["fat_g"] == round(80 - 4 * (200 - 145) / 9)
