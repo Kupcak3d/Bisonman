@@ -151,14 +151,14 @@ const coachLink = (d, answer, id, label, what) => d.repo
   ? `<a class="coach-act" target="_blank" rel="noopener" href="https://github.com/${esc(d.repo)}/issues/new?template=coach.yml&title=${
       encodeURIComponent(`Coach: ${answer} ${what}`)}&answer=${encodeURIComponent(`${answer} ${id}`)}">${label}</a>` : "";
 
-// Coach R says the headline in her speech bubble; clicking it opens the full note below.
+// Coach K.O says the headline in her speech bubble; clicking it opens the full note below.
 function renderCoach(d) {
   const c = d.coach;
   const coach = window.Cheetah && Cheetah.mount($("coach-canvas"), { pose: "talk" });
   let settle = setTimeout(() => coach?.set({ pose: "idle" }), 7000);
   $("coach").hidden = false;
   if (!c) {
-    $("coach-say").innerHTML = `<p class="coach-bubble"><small class="coach-who">Coach R</small>I check your numbers every morning. My first note will show up here.</p>`;
+    $("coach-say").innerHTML = `<p class="coach-bubble"><small class="coach-who">Coach K.O</small>I check your numbers every morning. My first note will show up here.</p>`;
     return;
   }
   const r = c.review, isToday = r.date === d.today;
@@ -167,7 +167,7 @@ function renderCoach(d) {
   const open = c.proposals.filter((p) => p.status === "open" || (p.status === "blocked" && p.made >= addDays(d.today, -7)));
   const nChanged = changes.filter((x) => x.status === "active").length, nAsk = open.filter((p) => p.status === "open").length;
   $("coach-say").innerHTML = `<button class="coach-bubble" id="coach-btn" type="button" aria-expanded="false" aria-controls="coach-more">
-    <small class="coach-who">Coach R <span>${isToday ? "Today" : `From ${shortDate(r.date)}`}</span></small>
+    <small class="coach-who">Coach K.O <span>${isToday ? "Today" : `From ${shortDate(r.date)}`}</span></small>
     <span class="coach-headline">${esc(r.headline)}</span>
     <span class="coach-foot">${nAsk ? `<span class="coach-tag ask">${nAsk} need${nAsk === 1 ? "s" : ""} your OK</span>` : ""}${
       nChanged ? `<span class="coach-tag">${nChanged} plan change${nChanged === 1 ? "" : "s"}</span>` : ""}<span class="coach-toggle">Full breakdown</span></span></button>`;
