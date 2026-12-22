@@ -33,6 +33,13 @@ def test_oldest_day_in_window_only_fills_a_gap():
     assert store["days"]["2026-12-19"]["kcal"] == 2050      # newer days replaced
 
 
+def test_yesterday_updates_when_only_two_days_are_sent():
+    store = {"days": {"2026-12-21": {"kcal": 1849}}}
+    text = "Dietary Energy|2026-12-21T20:00|2500|kcal\nDietary Energy|2026-12-22T08:00|400|kcal"
+    n.merge(store, n.parse_samples(text))
+    assert store["days"]["2026-12-21"] == {"kcal": 2500}
+
+
 def test_ingest_reads_repository_dispatch_event(tmp_path):
     ev = tmp_path / "event.json"
     ev.write_text(json.dumps({"action": "nutrition", "client_payload": {"samples": PAYLOAD}}))

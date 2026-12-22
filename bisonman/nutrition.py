@@ -145,8 +145,8 @@ def parse_samples(text):
 def merge(store, samples, now=None):
     """Sum samples per day into store["days"]; keep the newest body weight in store["weight"].
 
-    Days in the payload replace what's stored, except the oldest one: the Shortcut's
-    "last 7 days" window usually starts partway through it, so it only fills a gap."""
+    Days in the payload replace what's stored, except a day 6+ days before the newest:
+    the Shortcut's "last 7 days" window may start partway through it, so it only fills a gap."""
     days = store.setdefault("days", {})
     sums = {}
     for kind, d, when, v in samples:
@@ -158,9 +158,11 @@ def merge(store, samples, now=None):
         row[kind] = row.get(kind, 0) + v
     if not sums:
         return store
-    oldest = min(sums)
+    oldest, newest = min(sums), max(sums)
+    # Only a day at the very edge of the 7-day window can be cut off partway.
+    edge = (date.fromisoformat(newest) - date.fromisoformat(oldest)).days >= 6
     for d, row in sums.items():
-        if d == oldest and len(sums) > 1 and d in days:
+        if d == oldest and edge and d in days:
             continue
         days[d] = {k: round(v) for k, v in row.items()}
     store["updated_at"] = (now or datetime.now()).isoformat(timespec="minutes")
@@ -182,6 +184,8 @@ def ingest(event_path, file=FILE):
               f"date readable {bool(len(first) > 1 and _date(first[1]))}")
     store = json.loads(file.read_text()) if file.exists() else {}
     merge(store, samples)
+    for d in sorted(store.get("days", {}))[-3:]:
+        print(f"nutrition: {d} -> {store['days'][d]}")
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(json.dumps(store, indent=1, sort_keys=True) + "\n")
     print(f"nutrition: {len(samples)} samples, {len(store.get('days', {}))} days stored")
