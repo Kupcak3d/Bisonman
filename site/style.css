@@ -418,3 +418,16 @@ button.coach-bubble:hover::after { border-right-color: #fff8e6; }
 .coach-act { display: inline-block; font-size: 13px; line-height: 1; color: var(--text-primary); text-decoration: none;
   border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; margin-left: 6px; }
 .coach-act:hover { border-color: var(--volt); }
+
+/* In Bernie's world her bubble hangs over the top of the scene, its tail pointing down at her. */
+.scene-say { position: relative; z-index: 1; max-width: 1024px; margin: 0 auto -3%; padding: 0 2%; }
+.scene-say .coach-bubble { max-width: none; }
+.scene-say .coach-bubble::before, .scene-say .coach-bubble::after { top: auto; }
+.scene-say .coach-bubble::before { left: 20%; bottom: -22px; border-width: 22px 15px 0; border-color: #0d0805 transparent transparent; }
+.scene-say .coach-bubble::after { left: calc(20% + 5px); bottom: -14px; border-width: 15px 10px 0; border-color: #f5ecd6 transparent transparent; }
+.scene-say button.coach-bubble:hover::after { border-color: #fff8e6 transparent transparent; }
+.scene-card .coach-more { margin: 14px 4px 4px; padding-top: 14px; border-top: 1px solid var(--border); }
+@media (max-width: 640px) {
+  .scene-say .coach-bubble::before { bottom: -15px; border-width: 15px 10px 0; }
+  .scene-say .coach-bubble::after { left: calc(20% + 3px); bottom: -9px; border-width: 10px 7px 0; }
+}

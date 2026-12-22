@@ -39,7 +39,7 @@
       $("scene-caption").innerHTML = `<b>${ACTIONS[sel.action]}</b> · ${MOODS[sel.mood].toLowerCase()}` +
         (isToday && a.action ? " · today's plan" : "") +
         (sel.action === "rest" && medals ? ` · ${medals} race medal${medals === 1 ? "" : "s"} on the wall` : "");
-      $("scene").setAttribute("aria-label", `Bernie the bison, ${MOODS[sel.mood].toLowerCase()}, ${ACTIONS[sel.action].toLowerCase()}: ${Scene.SEASONS[r.season].name.toLowerCase()}, ${TIME[r.time].toLowerCase()}`);
+      $("scene").setAttribute("aria-label", `Coach K.O the cheetah with Bernie the bison, ${MOODS[sel.mood].toLowerCase()}, ${ACTIONS[sel.action].toLowerCase()}: ${Scene.SEASONS[r.season].name.toLowerCase()}, ${TIME[r.time].toLowerCase()}`);
     };
     const seg = (id, key, opts, mark) => {
       $(id).innerHTML = Object.entries(opts).map(([k, v]) =>
@@ -60,6 +60,7 @@
     seg("ctl-action", "action", ACTIONS, (k) => k === today.action && a.action);
     seg("ctl-mood", "mood", MOODS, (k) => k === today.mood && a.mood);
     label();
+    coachNote(d, $("coach-say"), $("coach-more"), (open) => scene.coach(open ? "read" : null));
     renderToday(d);
     renderFuel(d);
     // Auto season and daylight follow the clock while the page is open.
