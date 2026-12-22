@@ -11,7 +11,9 @@ on:
     branches: [main]
   workflow_dispatch:
   repository_dispatch:
-    types: [nutrition]   # the iOS Shortcut sends Apple Health food totals (docs/nutrition-shortcut.md)
+    # nutrition: the iOS Shortcut sends Apple Health food totals (docs/nutrition-shortcut.md)
+    # coach: the daily coach sends its review (docs/coach.md)
+    types: [nutrition, coach]
 
 permissions:
   contents: read
@@ -25,7 +27,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'test-log') || contains(github.event.issue.labels.*.name, 'vo2max-log')
+    if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'test-log') || contains(github.event.issue.labels.*.name, 'vo2max-log') || contains(github.event.issue.labels.*.name, 'coach')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -51,8 +53,12 @@ jobs:
           restore-keys: data-
 
       - name: Store nutrition from the iOS Shortcut
-        if: github.event_name == 'repository_dispatch'
+        if: github.event.action == 'nutrition'
         run: python -m bisonman.nutrition "$GITHUB_EVENT_PATH"
+
+      - name: Store the coach's review
+        if: github.event.action == 'coach'
+        run: python -m bisonman.coach ingest "$GITHUB_EVENT_PATH"
 
       - name: Sync and build
         env:

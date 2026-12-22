@@ -375,3 +375,17 @@ details.scene-controls > .ctl, details.scene-controls > .hint { margin-top: 14px
 #fuel-chart text.v, #w-fuel-chart text.v { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
 #fuel-chart text.g, #w-fuel-chart text.g { fill: var(--text-muted); font-size: 10px; }
 #fuel-chart text.d.now, #w-fuel-chart text.d.now { fill: var(--text-primary); font-weight: 600; }
+
+/* ---------- coach ---------- */
+.coach { border-left: 4px solid var(--volt); }
+.coach-headline { font: 700 24px/1.2 var(--display); margin: 6px 0 14px; }
+.coach-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 24px; margin: 0; }
+.coach-rows dt { font: 700 12px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px; }
+.coach-rows dd { margin: 0; }
+.coach-focus { margin: 16px 0 0; padding: 12px 14px; background: var(--surface-2); border-radius: 10px; }
+.coach-focus b { color: var(--volt); font-family: var(--display); text-transform: uppercase; letter-spacing: .08em; margin-right: 6px; }
+.coach h3 { font: 700 14px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; margin: 18px 0 4px; }
+.coach li.undone { color: var(--text-muted); }
+.coach-act { display: inline-block; font-size: 13px; line-height: 1; color: var(--text-primary); text-decoration: none;
+  border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; margin-left: 6px; }
+.coach-act:hover { border-color: var(--volt); }

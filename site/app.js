@@ -18,6 +18,7 @@ function render(d) {
   $("alerts").innerHTML = d.alerts.map((a) =>
     `<div class="alert ${a.level}"><b>${a.level === "serious" ? "⚠ Act" : "△ Note"}</b><span>${esc(a.text)}</span></div>`).join("");
 
+  renderCoach(d);
   renderToday(d);
   renderUpcoming(d);
   renderTiles(d);
@@ -141,6 +142,33 @@ function renderBuddy(d) {
   say();
   auto();
   $("buddy-btn").addEventListener("click", () => { i++; say(); auto(); });
+}
+
+// ---------- coach ----------
+
+// Answers go through a GitHub issue, which only counts when the repo owner opens it.
+const coachLink = (d, answer, id, label, what) => d.repo
+  ? `<a class="coach-act" target="_blank" rel="noopener" href="https://github.com/${esc(d.repo)}/issues/new?template=coach.yml&title=${
+      encodeURIComponent(`Coach: ${answer} ${what}`)}&answer=${encodeURIComponent(`${answer} ${id}`)}">${label}</a>` : "";
+
+function renderCoach(d) {
+  const c = d.coach;
+  if (!c) return;
+  const r = c.review;
+  const rows = [["Performance", r.performance], ["Fatigue", r.fatigue], ["Strain", r.strain], ["Nutrition", r.nutrition]];
+  const changes = c.changes.filter((x) => (x.status === "active" && x.last >= d.today) || (x.status === "undone" && x.made === r.date));
+  const open = c.proposals.filter((p) => p.status === "open" || (p.status === "blocked" && p.made >= addDays(d.today, -7)));
+  $("coach").hidden = false;
+  $("coach").innerHTML = `<div class="row-head"><h2>Coach's note</h2><span class="muted">${r.date === d.today ? "Today" : `From ${shortDate(r.date)}`}</span></div>
+    <p class="coach-headline">${esc(r.headline)}</p>
+    <dl class="coach-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    <p class="coach-focus"><b>${r.date === d.today ? "Today" : "Focus"}</b> ${esc(r.focus)}</p>
+    ${changes.length ? `<h3>Changed in your plan</h3><ul class="changes">${changes.map((x) => `<li class="${x.status}"><b>${shortDate(x.date)}:</b> ${esc(x.text)} ${
+      x.status === "undone" ? `<span class="muted">undone</span>` : coachLink(d, "undo", x.id, "Undo", x.text)}<small>${esc(x.reason)}</small></li>`).join("")}</ul>` : ""}
+    ${open.length ? `<h3>Needs your OK</h3><ul class="changes">${open.map((p) => `<li><b>${esc(p.title)}</b> ${
+      p.status === "blocked" ? `<span class="muted">not possible right now: ${esc(p.why)}</span>`
+        : `${coachLink(d, "ok", p.id, "OK", p.title)} ${coachLink(d, "no", p.id, "No thanks", p.title)}`}<small>${esc(p.reason)}</small>${
+      p.changes.map((x) => `<small>${shortDate(x.date)}: ${esc(x.text)}</small>`).join("")}</li>`).join("")}</ul>` : ""}`;
 }
 
 function badges(s) {
@@ -493,7 +521,7 @@ function renderRecovery(d) {
 
 function renderChanges(d) {
   $("changes").innerHTML = d.changes.length
-    ? d.changes.map((c) => `<li><b>${shortDate(c.date)}:</b> ${esc(c.change)}<small>${esc(c.reason)}</small></li>`).join("")
+    ? d.changes.map((c) => `<li><b>${shortDate(c.date)}:</b> ${esc(c.change)}${c.by === "coach" ? ` <span class="muted">· coach</span>` : ""}<small>${esc(c.reason)}</small></li>`).join("")
     : `<li>No changes. The plan is running as written.</li>`;
 }
 

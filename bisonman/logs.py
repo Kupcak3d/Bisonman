@@ -1,14 +1,17 @@
 """Test results and VO2 max readings logged as GitHub issues.
 
-Labels: `test-log` (5 km run, FTP, swim CSS) and `vo2max-log`. Only issues opened by
+Labels: `test-log` (5 km run, FTP, swim CSS), `vo2max-log`, and `coach` (undo a coach change,
+or OK/decline a suggestion). Only issues opened by
 the repo owner count, since anyone can open an issue on a public repo.
 """
 import os
 import re
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import requests
 
-from .plan import fmt_time, parse_time
+from .plan import fmt_time, load_plan, parse_time
 
 TEST_KINDS = {"5 km run": "run_5k", "bike ftp": "ftp", "swim css": "css"}
 TIME = r"\d{1,2}:\d{2}(?::\d{2})?"
@@ -62,6 +65,17 @@ def to_vo2(issue):
             "value": float(m.group(0))}
 
 
+def to_coach(issue):
+    """{"id", "answer", "at"} from a `coach` issue whose answer reads "undo c-20261223-ab12"."""
+    f = parse_issue_body(issue.get("body"))
+    m = re.fullmatch(r"(ok|no|undo) ([cp]-\d{8}-[0-9a-f]{4})", (f.get("answer") or "").strip().lower())
+    if not m:
+        return None
+    at = datetime.fromisoformat(issue["created_at"].replace("Z", "+00:00")).astimezone(ZoneInfo(load_plan()["timezone"]))
+    return {"issue": issue["number"], "id": m.group(2), "answer": m.group(1), "date": at.date().isoformat(),
+            "at": at.isoformat(timespec="seconds"), "via": "dashboard"}
+
+
 def fetch_issues(label):
     """The repo owner's issues with `label`, or None without GitHub credentials."""
     repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
@@ -98,3 +112,7 @@ def fetch_tests():
 
 def fetch_vo2max():
     return fetch("vo2max-log", to_vo2)
+
+
+def fetch_coach():
+    return fetch("coach", to_coach)

@@ -1,0 +1,13 @@
+name: Answer the coach
+description: Undo a coach change, or OK or decline a suggestion. The dashboard's buttons fill this in.
+title: "Coach"
+labels: [coach]
+body:
+  - type: input
+    id: answer
+    attributes:
+      label: Answer
+      description: Filled in by the dashboard. Just press Create.
+      placeholder: undo c-20261223-ab12
+    validations:
+      required: true

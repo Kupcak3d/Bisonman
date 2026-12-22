@@ -11,8 +11,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import garmin, logs, nutrition, strava, targets, vo2
-from .adapt import adapt
+from . import coach, garmin, logs, nutrition, strava, targets, vo2
+from .adapt import adapt, readiness_flags
 from .avatar import avatar, readiness_score
 from .load import forecast, series
 from .tss import daily_tss, planned_tss, thresholds
@@ -67,6 +67,8 @@ def main(argv=None):
     well = read_json(DATA / "wellness.json", {})
     test_logs = read_json(DATA / "test_logs.json", [])
     vo2_logs = read_json(DATA / "vo2max_logs.json", [])
+    coach_store = read_json(DATA / "coach.json", {})
+    coach_answers = read_json(DATA / "coach_answers.json", [])
     food = read_json(DATA / "nutrition.json", {})
     if not args.offline:
         use_strava = bool(os.environ.get("STRAVA_REFRESH_TOKEN"))
@@ -85,6 +87,9 @@ def main(argv=None):
             print(f"garmin: sync failed, keeping cached data: {e}")
         test_logs = logs.fetch_tests() or test_logs
         vo2_logs = logs.fetch_vo2max() or vo2_logs
+        fresh = logs.fetch_coach()
+        coach_answers = coach_answers if fresh is None else fresh
+        write_json(DATA / "coach_answers.json", coach_answers)
         write_json(DATA / "activities.json", acts)
         write_json(DATA / "wellness.json", well)
         write_json(DATA / "test_logs.json", test_logs)
@@ -99,7 +104,11 @@ def main(argv=None):
     th = thresholds(tests, z)
     tss_by_day = daily_tss(activities, th, athlete["max_hr"], rest_hr)
     load_rows = series(tss_by_day, history_start, today)
+    # The coach's changes go first so the safety rules in adapt() have the last word.
+    hold = coach.hold_reason(load_rows, readiness_flags(well, today), today)
+    coach_block = coach.apply_reviews(sessions, coach_store, coach.answers(coach_store, coach_answers), today, hold)
     result = adapt(plan, sessions, activities, well, tests, z, load_rows, today)
+    result["changes"] = coach.plan_changes(coach_block, today) + result["changes"]
     load_plan_rows = plan_load(result, activities, load_rows, today)
     for s in result["sessions"]:
         for k in ("title", "original_title"):
@@ -118,6 +127,7 @@ def main(argv=None):
         "sources": {"activities": activities[-1]["source"] if activities else None,
                     "garmin": bool(well), "tests": len(test_logs)},
         **result,
+        "coach": coach_block,
         "tests": targets.describe(plan, tests, z),
         "avatar": avatar(plan, result["sessions"], well, load_rows, history_days, today),
         "load": load_rows[-56:],
