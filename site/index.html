@@ -53,7 +53,13 @@
 
   <section id="alerts" class="alerts" aria-live="polite"></section>
 
-  <section class="card coach" id="coach" hidden></section>
+  <section class="coach" id="coach" aria-label="Coach K.O's note" hidden>
+    <div class="coach-top">
+      <canvas id="coach-canvas" width="62" height="70" role="img" aria-label="Coach K.O, a cheetah with a clipboard"></canvas>
+      <div id="coach-say"></div>
+    </div>
+    <div class="card coach-more" id="coach-more" hidden></div>
+  </section>
 
   <section class="grid two">
     <article class="card" id="today-card">
@@ -142,6 +148,7 @@
 <div id="tip" class="tip" role="tooltip" hidden></div>
 
 <script src="bison.js"></script>
+<script src="cheetah.js"></script>
 <script src="fuel-chart.js"></script>
 <script src="app.js"></script>
 </body>
