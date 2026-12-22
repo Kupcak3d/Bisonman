@@ -1,6 +1,6 @@
 // Stills of Bernie's world for the iPhone widget, drawn with the same code as scene.html.
 // For today's mood, season, gear and medals (from site/data.json) it writes, for every
-// action and time of day, a wide scene and a square crop around Bernie:
+// action and time of day, a wide scene and a square crop around Bernie and Coach K.O:
 //   site/widget/world-<time>-<action>.png      768x336
 //   site/widget/world-sq-<time>-<action>.png   336x336
 // Run after `python -m bisonman.build`, with TZ set to the plan's time zone.
@@ -12,7 +12,7 @@ const SITE = path.join(__dirname, "..", "site");
 const OUT = path.join(SITE, "widget");
 const ACTIONS = ["swim", "ride", "hammer", "brick", "jog", "sprint", "strength", "rest", "recover", "race"];
 const TIMES = ["day", "dusk", "night"];
-const SCALE = 3, SQUARE_X = 52;   // the square starts 52 px into the 256 px scene, Bernie in its middle
+const SCALE = 3, SQUARE_X = 29;   // the square starts 29 px into the 256 px scene: Coach K.O on the left, Bernie on the right
 
 (async () => {
   const data = JSON.parse(fs.readFileSync(path.join(SITE, "data.json"), "utf8"));
@@ -22,7 +22,7 @@ const SCALE = 3, SQUARE_X = 52;   // the square starts 52 px into the 256 px sce
   const browser = await chromium.launch();
   const page = await browser.newPage({ timezoneId: process.env.TZ || "America/Vancouver" });
   await page.setContent("<canvas id=c></canvas>");
-  for (const f of ["bison.js", "scene.js"]) await page.addScriptTag({ content: fs.readFileSync(path.join(SITE, f), "utf8") });
+  for (const f of ["bison.js", "cheetah.js", "scene.js"]) await page.addScriptTag({ content: fs.readFileSync(path.join(SITE, f), "utf8") });
   const season = await page.evaluate(() => Scene.seasonFor(new Date()));
   for (const time of TIMES) for (const action of ACTIONS) {
     const [wide, square] = await page.evaluate(async ([season, time, action, mood, gear, medals, k, sx]) => {

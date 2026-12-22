@@ -465,6 +465,47 @@
     g.save(); g.globalCompositeOperation = "lighter"; g.fillStyle = grad; g.fillRect(0, 0, SW, SH); g.restore();
   }
 
+  // ---------- Coach K.O ----------
+
+  // She stays to Bernie's left, looking his way: running along when he runs or rides,
+  // on a paddleboard when he swims, and standing with her clipboard when he's in one place.
+  const CX = 54;                                    // where she stands in the scene
+  const COACH_W = 17;                               // half the paddleboard
+  function coachPose(info, state, t) {
+    if (state.bison.action === "rest") return "read";
+    if (info.scroll > 1) return "run";
+    return state.coachPose || (t % 12 < 7 ? "talk" : "idle");
+  }
+
+  // Her footing: the path, or her board when there is water under her. Changing
+  // between them is a short hop, not a jump cut.
+  function coachFooting(info, t, was) {
+    const edge = info.waterTo != null ? OX + info.waterTo : SW;
+    const wet = info.water && info.waterFrom == null && edge > CX + 8;
+    const y = wet ? OY + info.waterLevel - 1 : GY;
+    const f = was && t >= was.t ? was : { wet, y, from: y, since: -9, wetSince: wet ? -9 : null };
+    // from land to water (or back) she hops; if only the water level changes she rides it on her board
+    if (y !== f.y) { f.from = f.now; f.y = y; f.since = t; f.hop = wet !== f.wet; }
+    if (wet !== f.wet) { f.wet = wet; if (wet) f.wetSince = t; }
+    const q = Math.min(1, (t - f.since) / (f.hop ? 0.35 : 0.25)), e = q * q * (3 - 2 * q);
+    f.now = f.from + (y - f.from) * e;
+    f.lift = f.hop ? Math.sin(q * Math.PI) * 5 : 0;
+    f.t = t;
+    // the board glides in from the left, and is left behind at the water's edge
+    const glide = Math.min(1, (t - f.wetSince) / 0.25);
+    f.board = info.water && info.waterFrom == null && f.wetSince != null
+      ? Math.min(CX - (1 - glide) * 80, edge - COACH_W - 2) : null;
+    f.boardY = Math.round(wet && !f.hop ? f.now : OY + (info.waterLevel || 0) - 1);
+    return f;
+  }
+  function paddleboard(x, y) {
+    x = Math.round(x);
+    rect(x - COACH_W, y, COACH_W * 2 + 1, 2, "#e0402a");
+    rect(x - COACH_W, y, COACH_W * 2 + 1, 1, "#ff8a5a");
+    rect(x - COACH_W + 2, y + 2, COACH_W * 2 - 3, 1, "#781000");
+    rect(x + COACH_W + 1, y - 1, 2, 2, "#ff8a5a");                 // nose turned up
+  }
+
   // ---------- the loop ----------
 
   function start(canvas, opts) {
@@ -473,8 +514,21 @@
     const sprite = document.createElement("canvas");
     const buddy = Bison.mount(sprite, { ...opts.bison, bare: true });
     buddy.stop();
+    const coachSprite = document.createElement("canvas");
+    const coach = Cheetah.mount(coachSprite);
+    coach.stop();
+    let footing = null;
     const bike = Bison.bikeImage();
     const tint = document.createElement("canvas"); tint.width = Bison.W; tint.height = Bison.H;
+    // A character, dimmed like the world around them after dark.
+    const character = (img, x, y, dim) => {
+      if (!dim) { g.drawImage(img, x, y); return; }
+      const sg = tint.getContext("2d");
+      sg.globalCompositeOperation = "copy"; sg.drawImage(img, 0, 0);
+      sg.globalCompositeOperation = "source-atop"; sg.fillStyle = dim; sg.fillRect(0, 0, tint.width, tint.height);
+      g.drawImage(tint, x, y);
+    };
+    const coachAt = (y) => [CX - Cheetah.X0 + Cheetah.VIEW.x, Math.round(y) - Cheetah.G + Cheetah.VIEW.y];
     const buf = document.createElement("canvas"); buf.width = SW; buf.height = SH;
     g = buf.getContext("2d");
     let state = { ...opts }, t0 = performance.now(), raf = 0, last = 0;
@@ -485,6 +539,8 @@
       const P = SEASONS[state.season], season = state.season, tod = state.time;
       const lit = tod !== "day";
       lights = [];
+      footing = coachFooting(info, t, footing);
+      coach.step(t, { pose: footing.wet ? "paddle" : coachPose(info, state, t), speed: info.scroll });
       if (state.bison.action === "rest") {
         room(P, season, tod, t);
         // Asleep on the rug his zzz rise towards the fireplace, so the case moves to
@@ -494,6 +550,7 @@
         // the room is darker at night, but the fire and candles stay bright
         if (tod !== "day") { g.fillStyle = tod === "night" ? "rgba(10,6,20,0.35)" : "rgba(30,15,30,0.15)"; g.fillRect(0, 0, SW, SH); fireplace(t, true); }
         g.drawImage(sprite, OX, OY);
+        g.drawImage(coachSprite, ...coachAt(GY));
         fireGlow(t, tod === "night" ? 1.3 : 1);
         ctx.drawImage(buf, 0, 0);
         return;
@@ -516,17 +573,16 @@
       }
       foreground(P, season, travel, t);
       if (info.parkedBike != null) g.drawImage(bike, OX + Math.round(info.parkedBike), OY);
-      // After dark: dim the world, relight the windows, then add Bernie dimmed the
-      // same way, so no window glows through him.
+      if (footing.board != null) paddleboard(footing.board, footing.boardY);
+      // After dark: dim the world, relight the windows, then add Bernie and the coach
+      // dimmed the same way, so no window glows through them.
       const dim = tod === "night" ? "rgba(8,14,48,0.42)" : tod === "dusk" ? "rgba(60,30,80,0.18)" : null;
       if (dim) {
         g.fillStyle = dim; g.fillRect(0, 0, SW, SH);
         lights.forEach(([x, y, w, h, c]) => rect(x, y, w, h, c));
-        const sg = tint.getContext("2d");
-        sg.globalCompositeOperation = "copy"; sg.drawImage(sprite, 0, 0);
-        sg.globalCompositeOperation = "source-atop"; sg.fillStyle = dim; sg.fillRect(0, 0, tint.width, tint.height);
-        g.drawImage(tint, OX, OY);
-      } else g.drawImage(sprite, OX, OY);
+      }
+      character(sprite, OX, OY, dim);
+      character(coachSprite, ...coachAt(footing.now - footing.lift), dim);
       if (season === "winter") weather(season, t, travel, true);
       ctx.drawImage(buf, 0, 0);
     }
@@ -541,6 +597,8 @@
     if (reduce) draw(1.2); else raf = requestAnimationFrame(loop);
     return {
       set(next) { state = { ...state, ...next, bison: { ...state.bison, ...(next.bison || {}) } }; t0 = performance.now(); if (reduce) draw(1.2); },
+      // what she does while he's in one place, e.g. "read" while her note is open; null for her usual routine
+      coach(pose) { state.coachPose = pose; if (reduce) draw(1.2); },
       frame: draw,
       stop() { cancelAnimationFrame(raf); },
     };

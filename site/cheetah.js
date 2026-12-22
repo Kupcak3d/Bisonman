@@ -1,8 +1,9 @@
 // The coach: a pixel-art cheetah drawn with Bernie's toolbox (Bison.kit, so load
 // bison.js first). She stands facing right, towards her speech bubble.
-// Cheetah.mount(canvas, {pose}) starts the loop and returns {set, stop, frame}.
+// Cheetah.mount(canvas, {pose}) starts the loop and returns {set, stop, step, frame}.
 // Poses: "talk" (explaining, one paw out), "idle" (listening), "read" (going
-// through her clipboard with a pen).
+// through her clipboard with a pen), and for Bernie's world "run" (keeping up with
+// him, clipboard under her arm) and "paddle" (on her paddleboard while he swims).
 (() => {
   const { W, H, G, col, clear, ellipse, capsule, poly, outline, pxOn, shadowUnder,
     gid, hex, ramp, add, mul, lerp, lerp2, rot, ease, clamp, ik } = Bison.kit;
@@ -25,6 +26,7 @@
     steel: ramp("#f0f0f8", "#a8a8b4", "#66666e"),
     pen: ramp("#ff8a7a", "#e0402a", "#8a1c10"),
   };
+  const GREY = ramp("#d0d0d8", "#8a8a96", "#50505a");
   const SPOT = hex("#4a2c12"), SPOT_BACK = hex("#3c2410"), BLACK = hex("#0d0805");
   const IRIS = hex("#ffb020"), WHITE = hex("#ffffff"), MOUTH = hex("#7a1c18"), TONGUE = hex("#e06070");
   const NOSE = hex("#5c2a26"), LINE = hex("#7a4a30");
@@ -36,18 +38,35 @@
 
   // Hands are given relative to the shoulder, so they follow her breathing. The far
   // arm always carries the clipboard clear of her chest; the near one does the talking.
+  // Feet are relative to where she stands, dy lowers her hips. holds: 1 clipboard, 0 paddle.
+  const STAND = { footF: [3.5, 0], footB: [-4, 0], kneeF: [1, -0.1], kneeB: [1, -0.1], dy: 0, holds: 1, shaft: 0,
+    elbowB: [-0.2, 1] };
   const POSES = {
-    idle: (t) => ({ lean: 0.02, tilt: 0.02 + Math.sin(t * 0.9) * 0.03, handF: [-3.5, 14.5], elbowF: [-1, 0.2],
+    run: (t, gait) => {
+      const q = gait.phase * Math.PI * 2, reach = 5 + Math.min(5, gait.speed * 0.08), lift = 3 + Math.min(4, gait.speed * 0.07);
+      const foot = (a) => [1 + Math.sin(a) * reach, -Math.max(0, Math.cos(a)) * lift];
+      return { ...STAND, lean: 0.12 + Math.min(0.16, gait.speed * 0.003), tilt: -0.08, write: 0,
+        footF: foot(q), footB: foot(q + Math.PI), dy: 2.6 - Math.abs(Math.sin(q)) * 1.2,
+        handF: [2 - Math.sin(q) * 6, 8.5 - Math.abs(Math.sin(q)) * 1.5], elbowF: [-1, 0.4], board: [6.5, 9.5], boardAng: 0.15 };
+    },
+    paddle: (t) => {
+      // reach forward, pull back through the water, lift and swing forward again
+      const q = (t * 0.55) % 1, pull = q < 0.55 ? ease(q / 0.55) : 1 - ease((q - 0.55) / 0.45), up = q < 0.55 ? 0 : Math.sin(((q - 0.55) / 0.45) * Math.PI) * 5;
+      return { ...STAND, lean: 0.1 - pull * 0.04, tilt: 0.02, write: 0, holds: 0, dy: 1.2,
+        footF: [5, 0], footB: [-5, 0], handF: [9 - pull * 2, 0.5 - up], elbowF: [-0.6, 1],
+        shaft: 0.32 - pull * 0.6, board: [8.5 - pull * 4.5, 12 - up], boardAng: 0 };
+    },
+    idle: (t) => ({ ...STAND, lean: 0.02, tilt: 0.02 + Math.sin(t * 0.9) * 0.03, handF: [-3.5, 14.5], elbowF: [-1, 0.2],
       board: [12.5, 8.5], boardAng: 0.3, write: 0 }),
     talk: (t) => {
       const beat = Math.sin(t * 3.1), slow = Math.sin(t * 1.3);
-      return { lean: 0.05 + slow * 0.015, tilt: -0.06 + beat * 0.035, handF: [14.8 + slow * 0.6, -0.6 + beat * 1.5], elbowF: [-0.3, 1],
+      return { ...STAND, lean: 0.05 + slow * 0.015, tilt: -0.06 + beat * 0.035, handF: [14.8 + slow * 0.6, -0.6 + beat * 1.5], elbowF: [-0.3, 1],
         board: [7.5, 14], boardAng: 0.55, write: 0 };
     },
     read: (t) => {
       // the pen runs along a line and hops back to the next one
       const q = (t * 0.9) % 1, along = q < 0.8 ? q / 0.8 : 1 - (q - 0.8) / 0.2;
-      return { lean: 0.07, tilt: 0.3 + Math.sin(t * 0.8) * 0.03, handF: [8.5 + along * 2.5, 6.5 + along * 0.6], elbowF: [-0.6, 1],
+      return { ...STAND, lean: 0.07, tilt: 0.3 + Math.sin(t * 0.8) * 0.03, handF: [8.5 + along * 2.5, 6.5 + along * 0.6], elbowF: [-0.6, 1],
         board: [13, 8.5], boardAng: 0.25, write: 1 };
     },
   };
@@ -60,15 +79,15 @@
 
   function skeleton(p, t) {
     const breathe = Math.sin(t * 2.1);
-    const hip = [X0, GROUND - 23 + breathe * 0.25], u = [Math.sin(p.lean), -Math.cos(p.lean)];
+    const hip = [X0, GROUND - 23 + p.dy + breathe * 0.25], u = [Math.sin(p.lean), -Math.cos(p.lean)];
     const sk = { hip, u, lean: p.lean, breathe };
     const S = add(hip, mul(u, 15 + breathe * 0.25));
     sk.shF = add(S, [-1.5, 1.5]);
     sk.shB = add(S, [2, 1]);
     [sk.elF, sk.haF] = ik(sk.shF, add(sk.shF, p.handF), ...ARM, p.elbowF);
-    [sk.elB, sk.haB] = ik(sk.shB, add(sk.shB, p.board), ...ARM, [-0.2, 1]);
-    [sk.knF, sk.ftF] = ik(add(hip, [0.5, 1]), [X0 + 3.5, GROUND], ...LEG, [1, -0.1]);
-    [sk.knB, sk.ftB] = ik(add(hip, [-1, 0]), [X0 - 4, GROUND], ...LEG, [1, -0.1]);
+    [sk.elB, sk.haB] = ik(sk.shB, add(sk.shB, p.board), ...ARM, p.elbowB);
+    [sk.knF, sk.ftF] = ik(add(hip, [0.5, 1]), add([X0, GROUND], p.footF), ...LEG, p.kneeF);
+    [sk.knB, sk.ftB] = ik(add(hip, [-1, 0]), add([X0, GROUND], p.footB), ...LEG, p.kneeB);
     sk.neck = add(hip, mul(u, 16.5));
     sk.headAng = p.lean + p.tilt;
     sk.head = add(add(hip, mul(u, 25)), rot([2.5, 0], sk.headAng));
@@ -137,6 +156,13 @@
     capsule(at([-1.5, -8]), at([1.5, -8]), 1.1, 1.1, C.steel, "ch-clip");
   }
 
+  // Paddle: from her top hand, through her lower hand's side, down to the water.
+  function paddle(sk, p) {
+    const at = (k, x = 0) => add(sk.haF, rot([x, k], -p.shaft));
+    capsule(at(-2), at(33), 0.8, 0.8, GREY, "ch-paddle");
+    capsule(at(33), at(38), 1.6, 2.2, C.band, "ch-paddle");
+  }
+
   // Everything drawn over the outlines, a pixel at a time: spots, face, lanyard, lines.
   function details(sk, p, t, talking) {
     const on = (v, c, ...names) => pxOn(v[0], v[1], c, new Set(names.map(gid)));
@@ -180,6 +206,7 @@
     else { M(-2, -1, LINE); M(-1, 0, LINE); M(0, 0, LINE); M(1, 0, LINE); }
 
     // writing on the page
+    if (!sk.boardAt) return;
     const pid = ["ch-paper"];
     [-4.5, -2.5, -0.5, 1.5].forEach((y, i) => { for (let x = -2.4; x <= (i % 2 ? 1 : 2.4); x += 0.8) on(sk.boardAt([x, y]), INK, ...pid); });
   }
@@ -196,7 +223,7 @@
     leg(add(sk.hip, [0.5, 1]), sk.knF, sk.ftF, "F");
     torso(sk);
     head(sk);
-    clipboard(sk, p);
+    if (p.holds > 0.5) clipboard(sk, p); else paddle(sk, p);
     if (p.write > 0.5) {
       const tip = add(sk.haF, [3, 2.5]);
       capsule(add(sk.haF, [-1.5, -4]), tip, 0.8, 0.6, C.pen, "ch-pen");
@@ -204,7 +231,7 @@
     arm(sk.shF, sk.elF, sk.haF, "F");
     outline();
     details(sk, p, t, talking);
-    shadowUnder(sk);
+    if (p.holds > 0.5) shadowUnder(sk);                      // no shadow on her paddleboard
     new Uint32Array(img.data.buffer).set(col);
     ctx.putImageData(img, -VIEW.x, -VIEW.y);
   }
@@ -215,10 +242,14 @@
     canvas.width = VIEW.w; canvas.height = VIEW.h;
     const ctx = canvas.getContext("2d"), img = ctx.createImageData(W, H);
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    let pose = state.pose || "idle", from = null, since = 0, shown = null, raf = 0, last = 0;
+    let pose = state.pose || "idle", from = null, since = 0, shown = null, raf = 0, last = 0, clock = 0;
+    const gait = { phase: 0, speed: 0 };     // her running: strides so far, ground speed in px/s
     const start = performance.now();
     const at = (t) => {
-      const target = POSES[pose](t);
+      if (t < clock) from = null;            // the clock was restarted
+      else gait.phase += Math.min(t - clock, 0.25) * (1.5 + Math.min(1.1, gait.speed * 0.015));
+      clock = t;
+      const target = POSES[pose](t, gait);
       const w = from ? ease(clamp((t - since) / BLEND, 0, 1)) : 1;
       if (w >= 1) from = null;
       shown = from ? mix(from, target, w) : target;
@@ -236,13 +267,15 @@
         if (!next.pose || next.pose === pose) return;
         pose = next.pose;
         if (reduce) { at(1); return; }
-        from = shown; since = (performance.now() - start) / 1000;
+        from = shown; since = clock;
       },
       stop() { cancelAnimationFrame(raf); },
+      // draw the next frame of a scene that keeps its own time; speed is how fast the ground passes
+      step(t, next) { gait.speed = next.speed || 0; this.set(next); at(t); },
       // draw one settled frame at time t (for previews and tests)
       frame(t, next) { if (next?.pose) pose = next.pose; from = null; at(t); },
     };
   }
 
-  window.Cheetah = { mount, W: VIEW.w, H: VIEW.h };
+  window.Cheetah = { mount, W: VIEW.w, H: VIEW.h, VIEW, X0, G };
 })();
