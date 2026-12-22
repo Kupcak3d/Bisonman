@@ -6,4 +6,5 @@ data/
 site/data.json
 site/widget.json
 site/widget/world-*.png
+site/widget/coach-*.png
 node_modules/
