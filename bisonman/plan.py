@@ -1,5 +1,6 @@
 """Load plan/plan.json and expand it into dated sessions."""
 import json
+import re
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -22,6 +23,26 @@ def fmt_time(secs):
     h, rem = divmod(secs, 3600)
     m, s = divmod(rem, 60)
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def retitle(title, sizes):
+    """Put a session's new size in its title, however the title states it ("9 km", "90 min", "2 h",
+    "3:30", "1500"). `sizes` is {"minutes" | "run_km" | "swim_m": (old, new)}."""
+    def forms(key, v):
+        if key == "run_km":
+            return [f"{v:g} km"]
+        if key == "swim_m":
+            return [f"{v:g}"]
+        h, m = divmod(int(v), 60)
+        return [f"{h}:{m:02d}", f"{int(v)} min"] + ([f"{h} h"] if not m else [])
+    for key, (old, new) in sizes.items():
+        for i, text in enumerate(forms(key, old)):
+            hit = re.search(rf"(?<![\d:.]){re.escape(text)}(?![\d:])", title)
+            if hit:
+                out = forms(key, new)
+                title = title[:hit.start()] + (out[i] if i < len(out) else out[0]) + title[hit.end():]
+                break
+    return title
 
 
 def load_plan(path=None):

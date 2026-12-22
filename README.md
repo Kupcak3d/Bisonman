@@ -111,6 +111,24 @@ the whole block.
 
 Every change appears under **Why the plan changed** with its reason.
 
+The [daily coach](docs/coach.md) adds judgement on top. Its changes are applied first, so these
+rules always have the last word.
+
+## Daily coach
+
+Each morning, after your sleep syncs, Claude reads the published data and writes a short note on
+performance, fatigue, strain and nutrition, plus one focus for the day.
+
+| | What it can do |
+|---|---|
+| By itself | Ease, shorten or swap days in the next 7 days: up to 3 changes a review and 35% of a week's time |
+| With your OK | Lengthen a session (up to 20%, or 15% of run km), move a test, drop a session |
+| Never | Touch the race or rehearsal, override the rules above, or add work while the load ratio is above 1.3 or recovery has been low two days running |
+
+Every change shows its reason and an **Undo** button until its day has passed. Undo and OK open a
+prefilled GitHub issue; only issues you open count. The note is public, like the rest of the page.
+The limits are constants at the top of `bisonman/coach.py`.
+
 ## Bernie the bison
 
 Bernie, the pixel bison, acts out today's key session: swimming freestyle, riding (head down on

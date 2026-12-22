@@ -6,7 +6,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 from statistics import median
 
-from .plan import fmt_time, parse_time, session_sports, week_bounds
+from .plan import fmt_time, parse_time, retitle, session_sports, week_bounds
 from .targets import race_run_pace
 
 SPORT_GROUPS = {
@@ -145,13 +145,15 @@ def apply_readiness(sessions, flags, today, changes, alerts):
     if not t or not t["low"]:
         return
     window = {(today + timedelta(days=i)).isoformat() for i in range(3)}
-    nxt = next((s for s in sessions if s["date"] in window and s["hard"] and s["sport"] in EASY_SWAP
-                and s["status"] in ("today", "upcoming")), None)
+    nxt = next((s for s in sessions if s["date"] in window and (s["hard"] or s.get("coach_eased"))
+                and s["sport"] in EASY_SWAP and s["status"] in ("today", "upcoming")), None)
+    if nxt and nxt.get("coach_eased"):
+        nxt = None  # the coach already eased the next hard session; don't take the one after it too
     if y and y["low"]:
         alerts.append({"level": "serious", "text": "Two low-recovery days in a row: " + "; ".join(t["reasons"])})
         if nxt:
             title, km = EASY_SWAP[nxt["sport"]](nxt)
-            nxt["original_title"] = nxt["title"]
+            nxt.setdefault("original_title", nxt["title"])
             nxt["title"], nxt["run_km"] = title, km
             nxt["kind"], nxt["hard"], nxt["adjusted"] = "easy", False, True
             if nxt["sport"] == "bike":
@@ -183,16 +185,19 @@ def apply_load(sessions, load_rows, today, history_days, changes, alerts):
         for s in sessions:
             if s["kind"] != "long" or not today.isoformat() < s["date"] <= end:
                 continue
+            trim = LOAD_TRIM / s.get("coach_cut", 1)  # what the coach already cut counts
+            if trim >= 1:
+                continue
             if s["sport"] == "run":
-                new = round(s["run_km"] * LOAD_TRIM)
+                new = round(s["run_km"] * trim)
                 change = f"Long run {s['run_km']} → {new} km"
-                s["title"] = s["title"].replace(f"{s['run_km']} km", f"{new} km", 1)
+                s["title"] = retitle(s["title"], {"run_km": (s["run_km"], new)})
                 s["minutes"] = round(s["minutes"] * new / s["run_km"])
                 s["run_km"] = new
             elif s["sport"] == "bike":
-                new = int(5 * round(s["minutes"] * LOAD_TRIM / 5))
+                new = int(5 * round(s["minutes"] * trim / 5))
                 change = f"Long ride {fmt_time(s['minutes'] * 60)[:-3]} → {fmt_time(new * 60)[:-3]}"
-                s["title"] = s["title"].replace(fmt_time(s["minutes"] * 60)[:-3], fmt_time(new * 60)[:-3], 1)
+                s["title"] = retitle(s["title"], {"minutes": (s["minutes"], new)})
                 s["minutes"] = new
             else:
                 continue
