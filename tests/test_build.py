@@ -48,3 +48,10 @@ def test_widget_feed_keeps_the_next_eight_days():
     assert feed["nutrition"] == {"days": []}
     out["nutrition"] = {"days": [{"date": "2026-12-21"}, {"date": "2026-12-22", "kcal_goal": 2800}]}
     assert widget_feed(out, date(2026, 12, 22))["nutrition"]["days"] == [{"date": "2026-12-22", "kcal_goal": 2800}]
+
+
+def test_widget_feed_carries_the_coach_headline():
+    from bisonman.build import coach_note
+    assert coach_note(None) is None
+    assert coach_note({"review": {"date": "2026-12-22", "headline": "Easy day, legs are tired.", "focus": "x"}}) == \
+        {"date": "2026-12-22", "headline": "Easy day, legs are tired."}

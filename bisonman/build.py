@@ -159,7 +159,14 @@ def widget_feed(out, today):
         "sessions": [{k: s[k] for k in WIDGET_KEYS if k in s} for s in out["sessions"]
                      if today.isoformat() <= s["date"] <= end],
         "nutrition": {"days": [r for r in (out.get("nutrition") or {}).get("days", []) if r["date"] == today.isoformat()]},
+        "coach": coach_note(out.get("coach")),
     }
+
+
+def coach_note(block):
+    """Coach K.O's one-sentence note for the widget, or None before her first review."""
+    review = (block or {}).get("review") or {}
+    return {"date": review["date"], "headline": review["headline"]} if review.get("headline") and review.get("date") else None
 
 
 def plan_load(result, activities, load_rows, today):
