@@ -983,5 +983,9 @@
 
   // state.bare leaves out the floor line and the water around him, for a page that
   // draws its own world behind him (scene.html). G is his ground line, X0 where he stands.
-  window.Bison = { mount, bikeImage, W, H, G, X0, WATER };
+  // kit is the drawing toolbox, shared with the other characters (cheetah.js) so they
+  // come out in the same style. Everything draws into the one buffer, a frame at a time.
+  const kit = { W, H, G, col, clear, ellipse, capsule, poly, outline, pxOn, pxEmpty, shadowUnder,
+    gid, hex, ramp, add, mul, lerp, lerp2, rot, ease, clamp, ik };
+  window.Bison = { mount, bikeImage, W, H, G, X0, WATER, kit };
 })();

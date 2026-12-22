@@ -377,12 +377,41 @@ details.scene-controls > .ctl, details.scene-controls > .hint { margin-top: 14px
 #fuel-chart text.d.now, #w-fuel-chart text.d.now { fill: var(--text-primary); font-weight: 600; }
 
 /* ---------- coach ---------- */
-.coach { border-left: 4px solid var(--volt); }
-.coach-headline { font: 700 24px/1.2 var(--display); margin: 6px 0 14px; }
+.coach { margin-bottom: 18px; }
+.coach-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; }
+#coach-canvas { width: 186px; height: 210px; image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+/* same paper and pixel type as Bernie's bubble, with the tail pointing left at her */
+.coach-bubble {
+  position: relative; display: block; margin: 0; padding: 14px 18px; max-width: 760px; text-align: left;
+  font: 500 21px/1.3 "Pixelify Sans", var(--display); color: #1b120c;
+  background: #f5ecd6; border: 3px solid #0d0805; border-radius: 6px; box-shadow: 4px 4px 0 rgba(0, 0, 0, .45);
+}
+.coach-bubble::before, .coach-bubble::after { content: ""; position: absolute; top: 34px; width: 0; height: 0; border-style: solid; border-color: transparent; }
+.coach-bubble::before { left: -19px; border-width: 11px 17px 11px 0; border-right-color: #0d0805; }
+.coach-bubble::after { left: -12px; top: 38px; border-width: 7px 13px 7px 0; border-right-color: #f5ecd6; }
+button.coach-bubble { width: 100%; cursor: pointer; }
+button.coach-bubble:hover { background: #fff8e6; }
+button.coach-bubble:hover::after { border-right-color: #fff8e6; }
+.coach-bubble:focus-visible { outline: 2px solid var(--volt); outline-offset: 3px; }
+.coach-who { display: block; font: 700 13px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #0a6458; margin-bottom: 8px; }
+.coach-who span { color: #6b5a48; margin-left: 8px; }
+.coach-headline { display: block; }
+.coach-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font: 700 13px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.coach-tag { padding: 5px 8px; border-radius: 4px; background: #e2d3b0; }
+.coach-tag.ask { background: #0a6458; color: #fff; }
+.coach-toggle { margin-left: auto; text-decoration: underline; text-underline-offset: 3px; }
+.coach-toggle::after { content: "▾"; display: inline-block; margin-left: 6px; }
+[aria-expanded="true"] .coach-toggle::after { transform: rotate(180deg); }
+.coach-more { margin-top: 12px; }
+@media (max-width: 640px) {
+  .coach-top { gap: 14px; }
+  #coach-canvas { width: 124px; height: 140px; margin-left: -8px; }
+  .coach-bubble { font-size: 17px; padding: 12px; }
+}
 .coach-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 24px; margin: 0; }
 .coach-rows dt { font: 700 12px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px; }
 .coach-rows dd { margin: 0; }
-.coach-focus { margin: 16px 0 0; padding: 12px 14px; background: var(--surface-2); border-radius: 10px; }
+.coach-focus { margin: 0 0 16px; padding: 12px 14px; background: var(--surface-2); border-radius: 10px; }
 .coach-focus b { color: var(--volt); font-family: var(--display); text-transform: uppercase; letter-spacing: .08em; margin-right: 6px; }
 .coach h3 { font: 700 14px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; margin: 18px 0 4px; }
 .coach li.undone { color: var(--text-muted); }
