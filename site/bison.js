@@ -193,15 +193,15 @@
     const u = [Math.sin(p.lean), -Math.cos(p.lean)];
     const hip = p.hip;
     const S = add(hip, mul(u, 20));
-    const sk = { hip, u, lean: p.lean };
+    const sk = { hip, u, lean: p.lean, allFours: p.allFours }, k = p.limbs || 1;
     sk.shF = add(S, rot([-2, 2], p.lean));
     sk.shB = add(S, rot([3, -1], p.lean));
     sk.hipF = add(hip, [1, 1]);
     sk.hipB = add(hip, [-2, 0]);
-    [sk.elF, sk.haF] = ik(sk.shF, p.handF, ARM[0], ARM[1], p.elbowF || [-1, 0.6]);
-    [sk.elB, sk.haB] = ik(sk.shB, p.handB, ARM[0], ARM[1], p.elbowB || [-1, 0.6]);
-    [sk.knF, sk.ftF] = ik(sk.hipF, p.footF, LEG[0], LEG[1], p.kneeF || [1, -0.2]);
-    [sk.knB, sk.ftB] = ik(sk.hipB, p.footB, LEG[0], LEG[1], p.kneeB || [1, -0.2]);
+    [sk.elF, sk.haF] = ik(sk.shF, p.handF, ARM[0] * k, ARM[1] * k, p.elbowF || [-1, 0.6]);
+    [sk.elB, sk.haB] = ik(sk.shB, p.handB, ARM[0] * k, ARM[1] * k, p.elbowB || [-1, 0.6]);
+    [sk.knF, sk.ftF] = ik(sk.hipF, p.footF, LEG[0] * k, LEG[1] * k, p.kneeF || [1, -0.2]);
+    [sk.knB, sk.ftB] = ik(sk.hipB, p.footB, LEG[0] * k, LEG[1] * k, p.kneeB || [1, -0.2]);
     sk.neck = add(hip, mul(u, 19));
     sk.headAng = p.lean * 0.6 + (p.tilt || 0);
     sk.head = add(add(hip, mul(u, 21)), rot([9, -4], sk.headAng));
@@ -215,7 +215,7 @@
     ellipse(ft[0] + 1.5, ft[1] + 0.6, 3.2, 2, 0, C.hoof, "hoof" + side);
   }
 
-  function arm(sh, el, ha, fur, side, gear, flex) {
+  function arm(sh, el, ha, fur, side, gear, flex, allFours) {
     const sleeve = gear.hoodie ? (side === "F" ? C.hoodie : C.hoodieBack) : null;
     const upper = sleeve || (side === "F" ? C.wool : C.woolBack);
     capsule(sh, el, 4.8, 3.8, upper, "arm" + side);
@@ -223,7 +223,8 @@
     capsule(el, ha, 3.8, 3.2, fur, "arm" + side);
     if (sleeve) capsule(el, lerp2(el, ha, 0.4), 4.1, 3.8, sleeve, "arm" + side);
     capsule(lerp2(el, ha, 0.35), lerp2(el, ha, 0.7), 4.1, 3.7, C.blue, "bracer" + side);
-    ellipse(ha[0], ha[1], 3.4, 3.2, 0, fur, "arm" + side);
+    if (allFours) ellipse(ha[0] + 1.2, ha[1] + 0.6, 3.2, 2, 0, C.hoof, "hoof" + side);
+    else ellipse(ha[0], ha[1], 3.4, 3.2, 0, fur, "arm" + side);
   }
 
   function head(sk, p, gear) {
@@ -323,7 +324,7 @@
     ellipse(...at([1, 0], 15), 12 + puff, 9.5 + puff * 0.6, lean, C.wool, "body");
     capsule(sk.neck, add(sk.head, rot([-3, 2], sk.headAng)), 7, 6, C.wool, "body");
     [[-10, 22], [-7, 27], [-3, 29], [1, 28], [-12, 16], [-12, 10]].forEach(([x, k], i) => {
-      const base = at([x, 0], k), d = rot([x < -9 ? -1 : -0.3, x < -9 ? 0.2 : -1], lean);
+      const base = at([x + (p.allFours ? 2 : 0), 0], k), d = rot([x < -9 ? -1 : -0.3, x < -9 ? 0.2 : -1], lean);
       const perp = [-d[1] * 2.4, d[0] * 2.4], len = 3.5 + (i % 2) + Math.sin(p.t * 6 + i) * (p.maneBounce || 0) * 0.5;
       poly([add(base, perp), add(base, mul(perp, -1)), add(base, mul(d, len))], i % 2 ? C.woolTip.base : C.wool.base, "body");
     });
@@ -356,7 +357,7 @@
   function bison(p, gear) {
     const sk = skeleton(p);
     if (p.propFirst) p.propFirst(sk);
-    arm(sk.shB, sk.elB, sk.haB, C.furBack, "B", gear, p.flex);
+    arm(sk.shB, sk.elB, sk.haB, C.furBack, "B", gear, p.flex, p.allFours);
     leg(sk.hipB, sk.knB, sk.ftB, C.furBack, "B");
     if (p.propBehind) p.propBehind(sk);
     body(sk, p, gear);
@@ -366,7 +367,7 @@
     if (p.armsBehindHead) arm(sk.shF, sk.elF, sk.haF, C.fur, "F", gear, p.flex);
     head(sk, p, gear);
     if (p.propMid) p.propMid(sk);
-    if (!p.armsBehindHead) arm(sk.shF, sk.elF, sk.haF, C.fur, "F", gear, p.flex);
+    if (!p.armsBehindHead) arm(sk.shF, sk.elF, sk.haF, C.fur, "F", gear, p.flex, p.allFours);
     if (p.propFront) p.propFront(sk);
     return sk;
   }
@@ -434,23 +435,46 @@
     return p;
   }
 
+  // Running, he drops to all fours and gallops: hind hooves land one after the other,
+  // then the front ones, with a moment in the air when his legs are gathered under him.
+  // Each hoof stays put on the ground while it bears weight, so the ground speed follows
+  // from the stride: twice the reach in STANCE of a cycle.
+  const STANCE = 0.36;
+  const GAIT = { jog: { cad: 1.15, reach: 6, lift: 4 }, sprint: { cad: 1.6, reach: 8.5, lift: 6 } };
+  const gallopSpeed = (g, sp) => (2 * g.reach * g.cad * sp) / STANCE;
   function run(t, mood, sprint) {
-    const sp = SPEED[mood];
-    const cad = (sprint ? 2.6 : 1.7) * sp, ph = t * cad * Math.PI * 2;
-    const stride = (sprint ? 9 : 6) * (0.6 + sp * 0.4), lift = sprint ? 5 : 3;
+    const sp = SPEED[mood], g = sprint ? GAIT.sprint : GAIT.jog;
+    const ph = t * g.cad * sp;
     const p = base(mood, t);
-    p.lean = (sprint ? 0.28 : 0.14) + SLUMP[mood];
-    p.hip = [X0, 55 - Math.abs(Math.sin(ph)) * (sprint ? 2 : 1.2) + SLUMP[mood] * 5];
-    const foot = (q) => [X0 + 2 + Math.sin(q) * stride, GROUND - Math.max(0, Math.cos(q)) * lift];
-    p.footF = foot(ph);
-    p.footB = foot(ph + Math.PI);
-    const sk = skeleton({ ...p, handF: [0, 0], handB: [0, 0] });
-    const swing = sprint ? 7 : 4;
-    p.handF = add(sk.shF, [-Math.sin(ph) * swing + 3, sprint ? 9 : 11]);
-    p.handB = add(sk.shB, [Math.sin(ph) * swing + 3, sprint ? 9 : 11]);
-    p.elbowF = p.elbowB = [-1, 0.5];
+    const hoof = (root, off) => {
+      const q = (((ph - off) % 1) + 1) % 1;
+      if (q < STANCE) return [root + lerp(g.reach, -g.reach, q / STANCE), GROUND];
+      const u = (q - STANCE) / (1 - STANCE);
+      return [root + lerp(-g.reach, g.reach, ease(u)), GROUND - Math.sin(u * Math.PI) * g.lift];
+    };
+    const rock = Math.sin((ph - 0.12) * Math.PI * 2), amp = sprint ? 1 : 0.6;
+    p.limbs = 1.2;                                            // legs at full stretch under a level back
+    p.lean = 1.5 - rock * 0.09 * amp;
+    p.hip = [X0 - 9, 56.5 + rock * 1.3 * amp + SLUMP[mood] * 4];
+    p.tilt = -0.72 + rock * 0.08 * amp + SLUMP[mood];         // head low and forward, nodding against the rock
+    p.footF = hoof(X0 - 8, 0.1);
+    p.footB = hoof(X0 - 11, 0);
+    p.handF = hoof(X0 + 10, 0.52);
+    p.handB = hoof(X0 + 14, 0.42);
+    p.elbowF = p.elbowB = [-1, 0.2];
+    p.kneeF = p.kneeB = [1, 0];
+    p.beard = 0.6;
+    p.allFours = true;
     p.maneBounce = 1;
-    p.scroll = (sprint ? 40 : 22) * sp;
+    p.scroll = gallopSpeed(g, sp);
+    p.propBehind = (sk) => {
+      // tail up and streaming, the way bison carry it at a run
+      const root = add(sk.hip, rot([-3, 7], sk.lean)), wave = Math.sin(ph * Math.PI * 2) * 1.2;
+      const mid = add(root, [-3, -2.5 + wave * 0.4]), tip = add(mid, [-3, -0.5 + wave]);
+      capsule(root, mid, 1.4, 1.1, C.fur, "tail");
+      capsule(mid, tip, 1.1, 0.9, C.fur, "tail");
+      ellipse(tip[0] - 0.5, tip[1], 2.2, 1.7, 0.2, C.woolBack, "tail");
+    };
     p.fx = ["dust", ...(sprint ? ["speed"] : [])];
     if (mood === "exhausted" || mood === "tired") p.fx.push("sweat");
     if (mood === "fired_up") p.fx.push("steam");
@@ -679,16 +703,16 @@
   }
 
   // The bike's wheels and frame, shifted dx pixels (a parked bike sliding past).
-  function drawBike(dx, spin) {
+  function drawBike(dx, spin, paint = C.bikeBlue) {
     const at = (v) => [v[0] + dx, v[1]];
     wheel(at(BIKE.rear), spin);
     wheel(at(BIKE.front), spin);
     const seat = at([X0 - 7, G - 22]), head = at([X0 + 13, G - 25]), bb = at(BIKE.bb);
-    capsule(at(BIKE.rear), bb, 1, 1, C.bikeBlue, "frame");               // chainstay
-    capsule(at(BIKE.rear), seat, 1, 1, C.bikeBlue, "frame");             // seatstay
-    capsule(seat, bb, 1.2, 1.2, C.bikeBlue, "frame");                    // seat tube
-    capsule(bb, head, 1.3, 1.3, C.bikeBlue, "frame");                    // down tube
-    capsule(at([X0 - 5, G - 23]), head, 1.1, 1.1, C.bikeBlue, "frame");  // top tube
+    capsule(at(BIKE.rear), bb, 1, 1, paint, "frame");               // chainstay
+    capsule(at(BIKE.rear), seat, 1, 1, paint, "frame");             // seatstay
+    capsule(seat, bb, 1.2, 1.2, paint, "frame");                    // seat tube
+    capsule(bb, head, 1.3, 1.3, paint, "frame");                    // down tube
+    capsule(at([X0 - 5, G - 23]), head, 1.1, 1.1, paint, "frame");  // top tube
     capsule(head, at(BIKE.front), 1, 1, C.metal, "fork");
     capsule(head, at([X0 + 17, G - 31]), 0.9, 0.9, C.metal, "bars");
     capsule(at([X0 - 10, G - 23]), at([X0 - 4, G - 23]), 1.2, 1.2, C.shorts, "saddle");
@@ -741,25 +765,25 @@
   // Running after the bike he leaves it behind (it slides off to the left); near the
   // end of a run before the bike, it rolls in from the right for him to hop on. Out
   // of the swim the shoreline drops behind him; before the swim the water arrives.
-  const RUN_SCROLL = 22;
+  const RUN_SCROLL = gallopSpeed(GAIT.jog, 1);
   const dismount = (sp) => (p, lt) => {
     const dx = -(6 + RUN_SCROLL * sp * lt * 1.5);
     if (dx > -70) p.parkedBike = dx;
   };
   const mount_ = (sp, dur) => (p, lt) => {
-    const left = dur - lt;
-    if (left < 1.6) p.parkedBike = RUN_SCROLL * sp * left * 1.5;
+    const dx = RUN_SCROLL * sp * (dur - lt) * 2;
+    if (dx < 200) p.parkedBike = dx;                          // from beyond the edge of the widest scene
   };
   const shoreBehind = (sp) => (p, lt) => { p.water = true; p.waterLevel = G - 7; p.waterTo = X0 - 10 - RUN_SCROLL * sp * lt; };
   const shoreAhead = (sp, dur) => (p, lt) => {
-    const left = dur - lt;
-    if (left < 1.8) { p.water = true; p.waterLevel = G - 7; p.waterFrom = X0 + 6 + RUN_SCROLL * sp * left; }
+    const from = X0 + 6 + RUN_SCROLL * sp * (dur - lt);
+    if (from < 200) { p.water = true; p.waterLevel = G - 7; p.waterFrom = from; }
   };
   const both = (f, g) => (p, lt) => { f(p, lt); g(p, lt); };
 
-  const POLES = { elbowF: [-1, 0.6], elbowB: [-1, 0.6], kneeF: [1, -0.2], kneeB: [1, -0.2] };
+  const POLES = { elbowF: [-1, 0.6], elbowB: [-1, 0.6], kneeF: [1, -0.2], kneeB: [1, -0.2], limbs: 1, beard: 1 };
   const SKELETON_KEYS = ["hip", "lean", "tilt", "footF", "footB", "handF", "handB", "elbowF", "elbowB",
-    "kneeF", "kneeB", "puff", "flex", "maneBounce"];
+    "kneeF", "kneeB", "puff", "flex", "maneBounce", "limbs", "beard"];
 
   // Pose A fading into pose B: joints interpolate, everything else (props, face,
   // effects) belongs to whichever pose is nearer.
@@ -893,8 +917,10 @@
   }
 
   function shadowUnder(sk) {
-    const cx = (sk.ftF[0] + sk.ftB[0]) / 2 + 1, rx = 11 + Math.abs(sk.ftF[0] - sk.ftB[0]) / 2;
-    const lift = Math.max(0, GROUND - Math.max(sk.ftF[1], sk.ftB[1]));
+    // on all fours the shadow lies under his whole length
+    const cx = sk.allFours ? sk.hip[0] + 11 : (sk.ftF[0] + sk.ftB[0]) / 2 + 1;
+    const rx = sk.allFours ? 21 : 11 + Math.abs(sk.ftF[0] - sk.ftB[0]) / 2;
+    const lift = Math.max(0, GROUND - Math.max(sk.ftF[1], sk.ftB[1], ...(sk.allFours ? [sk.haF[1], sk.haB[1]] : [])));
     const r = rx - lift * 0.6;
     for (let y = G - 2; y <= G + 1; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
       const dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - (G - 0.5)) / 2;
@@ -986,6 +1012,6 @@
   // kit is the drawing toolbox, shared with the other characters (cheetah.js) so they
   // come out in the same style. Everything draws into the one buffer, a frame at a time.
   const kit = { W, H, G, col, clear, ellipse, capsule, poly, outline, pxOn, pxEmpty, shadowUnder,
-    gid, hex, ramp, add, mul, lerp, lerp2, rot, ease, clamp, ik };
+    gid, hex, ramp, add, mul, lerp, lerp2, rot, ease, clamp, ik, drawBike, BIKE };
   window.Bison = { mount, bikeImage, W, H, G, X0, WATER, kit };
 })();

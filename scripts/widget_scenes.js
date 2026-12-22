@@ -12,7 +12,7 @@ const SITE = path.join(__dirname, "..", "site");
 const OUT = path.join(SITE, "widget");
 const ACTIONS = ["swim", "ride", "hammer", "brick", "jog", "sprint", "strength", "rest", "recover", "race"];
 const TIMES = ["day", "dusk", "night"];
-const SCALE = 3, SQUARE_X = 29;   // the square starts 29 px into the 256 px scene: Coach K.O on the left, Bernie on the right
+const SCALE = 3, SQUARE_X = 28;   // the square starts 28 px into the 256 px scene: Coach K.O on the left, Bernie on the right
 
 (async () => {
   const data = JSON.parse(fs.readFileSync(path.join(SITE, "data.json"), "utf8"));

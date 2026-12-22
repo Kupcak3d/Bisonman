@@ -467,13 +467,16 @@
 
   // ---------- Coach K.O ----------
 
-  // She stays to Bernie's left, looking his way: running along when he runs or rides,
-  // on a paddleboard when he swims, and standing with her clipboard when he's in one place.
-  const CX = 54;                                    // where she stands in the scene
+  // She stays to Bernie's left, looking his way: on a motorcycle when he rides, on a
+  // bike when he runs, on a paddleboard when he swims, and standing with her clipboard
+  // when he's in one place.
+  const CX = 52;                                    // where she stands in the scene
   const COACH_W = 17;                               // half the paddleboard
   function coachPose(info, state, t) {
     if (state.bison.action === "rest") return "read";
-    if (info.scroll > 1) return "run";
+    if (info.bike) return "moto";
+    if (info.scroll > 1) return "bike";
+    if (["jog", "sprint"].includes(state.bison.action)) return "bikeStop";   // he has pulled up for a breather
     return state.coachPose || (t % 12 < 7 ? "talk" : "idle");
   }
 
@@ -506,6 +509,20 @@
     rect(x + COACH_W + 1, y - 1, 2, 2, "#ff8a5a");                 // nose turned up
   }
 
+  // A puff of dust where someone changes vehicle, thickest halfway through (q 0..1).
+  function puff(cx, q, dim) {
+    const [hi, lo] = dim ? ["#8c92b4", "#666c90"] : ["#ffffff", "#ccd4de"];
+    const grow = Math.sin(Math.min(1, q * 2) * Math.PI / 2), thin = Math.max(0, q * 2 - 1);
+    for (const [c, dy] of [[lo, 2], [hi, 0]]) for (let k = 0; k < 18; k++) {
+      // billows piled highest in the middle
+      const u = ((k % 6) + 0.5) / 3 - 1 + (rnd(k, 160) - 0.5) * 0.25, x = cx + u * 25;
+      const y = GY - 5 - (Math.floor(k / 6) + rnd(k, 161) * 0.5) * 10 * Math.sqrt(Math.max(0, 1.05 - u * u)) - thin * 6;
+      const r = Math.round((5 + rnd(k, 162) * 2 + (1 - Math.abs(u)) * 3) * grow * (1 - thin * 0.85));
+      if (r > 0) disc(Math.round(x), Math.min(GY - r + 2, Math.round(y)) + dy, r, c, c);
+    }
+  }
+  const PUFF_S = 0.5;
+
   // ---------- the loop ----------
 
   function start(canvas, opts) {
@@ -515,9 +532,10 @@
     const buddy = Bison.mount(sprite, { ...opts.bison, bare: true });
     buddy.stop();
     const coachSprite = document.createElement("canvas");
-    const coach = Cheetah.mount(coachSprite);
+    const coach = Cheetah.mount(coachSprite, { wide: true });
     coach.stop();
     let footing = null;
+    let ride = null;                                 // who is on what, to puff when it changes
     const bike = Bison.bikeImage();
     const tint = document.createElement("canvas"); tint.width = Bison.W; tint.height = Bison.H;
     // A character, dimmed like the world around them after dark.
@@ -528,7 +546,8 @@
       sg.globalCompositeOperation = "source-atop"; sg.fillStyle = dim; sg.fillRect(0, 0, tint.width, tint.height);
       g.drawImage(tint, x, y);
     };
-    const coachAt = (y) => [CX - Cheetah.X0 + Cheetah.VIEW.x, Math.round(y) - Cheetah.G + Cheetah.VIEW.y];
+    const coachAt = (y) => [CX - Cheetah.X0, Math.round(y) - Cheetah.G];
+    const VEHICLE = { moto: "moto", bike: "bike", bikeStop: "bike" };
     const buf = document.createElement("canvas"); buf.width = SW; buf.height = SH;
     g = buf.getContext("2d");
     let state = { ...opts }, t0 = performance.now(), raf = 0, last = 0;
@@ -540,7 +559,14 @@
       const lit = tod !== "day";
       lights = [];
       footing = coachFooting(info, t, footing);
-      coach.step(t, { pose: footing.wet ? "paddle" : coachPose(info, state, t), speed: info.scroll });
+      const pose = footing.wet ? "paddle" : coachPose(info, state, t), on = VEHICLE[pose] || "";
+      if (!ride || t < ride.t) ride = { on, his: info.bike, coachAt: -9, hisAt: -9 };
+      if (on !== ride.on) { ride.on = on; ride.coachAt = t; }
+      // his bike goes in a puff as he runs off (it's already half done when he lets go)
+      if (ride.his && !info.bike) ride.hisAt = t - PUFF_S * 0.4;
+      ride.his = info.bike;
+      ride.t = t;
+      coach.step(t, { pose, speed: info.scroll });
       if (state.bison.action === "rest") {
         room(P, season, tod, t);
         // Asleep on the rug his zzz rise towards the fireplace, so the case moves to
@@ -572,7 +598,7 @@
         if (season === "winter") steam(level, t);
       }
       foreground(P, season, travel, t);
-      if (info.parkedBike != null) g.drawImage(bike, OX + Math.round(info.parkedBike), OY);
+      if (info.parkedBike > 0) g.drawImage(bike, OX + Math.round(info.parkedBike), OY);
       if (footing.board != null) paddleboard(footing.board, footing.boardY);
       // After dark: dim the world, relight the windows, then add Bernie and the coach
       // dimmed the same way, so no window glows through them.
@@ -583,6 +609,8 @@
       }
       character(sprite, OX, OY, dim);
       character(coachSprite, ...coachAt(footing.now - footing.lift), dim);
+      if (t - ride.hisAt < PUFF_S) puff(OX + Bison.X0 + 2, (t - ride.hisAt) / PUFF_S, tod === "night");
+      if (t - ride.coachAt < PUFF_S) puff(CX + 2, (t - ride.coachAt) / PUFF_S, tod === "night");
       if (season === "winter") weather(season, t, travel, true);
       ctx.drawImage(buf, 0, 0);
     }
