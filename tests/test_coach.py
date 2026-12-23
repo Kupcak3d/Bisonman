@@ -1,5 +1,5 @@
 import copy
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 
@@ -156,6 +156,17 @@ def test_coach_issue_answers():
     newest = coach.answers({"answers": [{"id": "x", "answer": "ok", "at": "2027-03-08T09:00:00-07:00"}]},
                            [{"id": "x", "answer": "no", "at": "2027-03-08T08:30:00-08:00"}])
     assert newest["x"]["answer"] == "no"  # 16:30 UTC beats 16:00 UTC
+
+
+def test_digest_flags_old_data():
+    row = {"date": "2027-03-08", "load": 10, "ctl": 20, "atl": 20, "tsb": 0, "acwr": 1}
+    d = {"today": DAY, "generated_at": "2027-03-08T20:15-08:00", "wellness": [{"date": DAY, "sleep_score": 80}],
+         "load": [row] * 10, "tests": [], "nutrition": {"days": []}, "recent_activities": [], "readiness": [],
+         "projection": {"total": "", "target": "", "delta_s": 0, "legs": []}, "vo2max": {"estimate": []},
+         "sessions": [], "weeks": [], "alerts": [], "changes": []}
+    old = coach.digest(d, datetime.fromisoformat("2027-03-09T05:41-08:00"))["read_this_first"]
+    assert "9 HOURS OLD" in old[0]
+    assert coach.digest(d, datetime.fromisoformat("2027-03-08T20:45-08:00"))["read_this_first"] == []
 
 
 def test_malformed_reviews_are_rejected():

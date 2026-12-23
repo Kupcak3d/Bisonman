@@ -4,7 +4,8 @@ How the morning review is written. `bisonman/coach.py` enforces the limits; this
 
 ## Each morning
 
-1. Get the latest `main` and run `python -m bisonman.coach digest`.
+1. Get the latest `main` and run `python -m bisonman.coach sync`, then `python -m bisonman.coach digest`
+   about 4 minutes later. GitHub often skips the hourly runs, so the page can be many hours old.
 2. Read `read_this_first`. If last night's sleep hasn't synced, try again in an hour, at most twice.
    After that, write the note and say recovery is unknown today.
 3. Write `review.json` (below), then `python -m bisonman.coach send review.json`. It replays the

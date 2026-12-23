@@ -5,6 +5,7 @@ Claude reads the published data, writes a review as JSON and sends it to the rep
 the review is written from, the limits, applying changes to the plan, and undo/OK answers.
 How the review is written is in docs/coach.md.
 
+    python -m bisonman.coach sync               # start a fresh Garmin sync and build
     python -m bisonman.coach digest             # what the coach reads
     python -m bisonman.coach check review.json  # would every change be accepted?
     python -m bisonman.coach send review.json   # check, then send
@@ -44,6 +45,7 @@ MAX_WEEK_CUT = 0.35                # share of a week's planned time the coach ma
 MIN_SHARE = 0.5                    # shortest a session may become without being dropped
 MAX_EXTEND = 1.2                   # longest an OK'd session may become
 MAX_EXTEND_KM = 1.15
+STALE_H = 2                        # data older than this needs a new sync before a review
 ACWR_HOLD = 1.3                    # no added work above this load ratio
 FIXED_KINDS = {"race", "rehearsal"}
 EASY_TITLE = {"run": "Easy run {km} km @ {{run:easy}}", "bike": "Easy ride {min} min @ {{ftp:55-65}}",
@@ -359,7 +361,7 @@ def avg(rows, key, digits=0):
     return round(mean(v), digits or None) if v else None
 
 
-def digest(d):
+def digest(d, now=None):
     """The live data boiled down to what a review needs, with the traps spelled out."""
     t = d["today"]
     ago = lambda n: (date.fromisoformat(t) - timedelta(days=n)).isoformat()
@@ -367,6 +369,10 @@ def digest(d):
     well, load = d["wellness"], d["load"]
     week, prior = well[-7:], well[:-7]
     traps = []
+    built = datetime.fromisoformat(d["generated_at"])
+    age = ((now or datetime.now(built.tzinfo)) - built).total_seconds() / 3600
+    if age > STALE_H:
+        traps.append(f"THIS DATA IS {age:.0f} HOURS OLD. Run `sync` and read it again in a few minutes before writing.")
     if not well or well[-1]["date"] != t or well[-1].get("sleep_score") is None:
         traps.append("LAST NIGHT'S SLEEP HASN'T SYNCED. Wait and try again before judging recovery.")
     untested = [x["name"] for x in d["tests"] if x["source"] in (None, "guess")]
@@ -464,7 +470,10 @@ def ingest(event_path, file=FILE):
 
 def main(argv):
     cmd, args = (argv[0] if argv else ""), argv[1:]
-    if cmd == "digest":
+    if cmd == "sync":
+        subprocess.run(["gh", "api", "-X", "POST", f"repos/{REPO}/actions/workflows/update.yml/dispatches", "-f", "ref=main"], check=True)
+        print("started, about 3 minutes")
+    elif cmd == "digest":
         print(json.dumps(digest(fetch_live()), indent=1, ensure_ascii=False))
     elif cmd in ("check", "send") and args:
         review, problems = check(json.loads(Path(args[0]).read_text()), fetch_live())
