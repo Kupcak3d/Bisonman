@@ -7,7 +7,7 @@ from bisonman import coach, logs
 from bisonman.adapt import apply_load, apply_readiness
 from bisonman.plan import expand_sessions, load_plan, retitle
 
-PLAN = {**load_plan(), "done": [], "swaps": [], "tests": [], "addons": []}
+PLAN = {**load_plan(), "done": [], "swaps": [], "tests": [], "addons": [], "pauses": [], "edits": {}}
 DAY = "2027-03-08"  # Monday of week 12
 TEXT = {k: "Fine." for k in coach.TEXTS}
 
@@ -156,6 +156,27 @@ def test_coach_issue_answers():
     newest = coach.answers({"answers": [{"id": "x", "answer": "ok", "at": "2027-03-08T09:00:00-07:00"}]},
                            [{"id": "x", "answer": "no", "at": "2027-03-08T08:30:00-08:00"}])
     assert newest["x"]["answer"] == "no"  # 16:30 UTC beats 16:00 UTC
+
+
+def test_pauses_take_sessions_out_and_the_coach_cannot_bring_them_back():
+    pause = [{"what": "swim", "from": "2027-03-08", "to": "2027-03-11", "note": "x"},
+             {"what": "brick", "from": "2027-03-08", "to": "2027-03-14", "note": "x"}]
+    full, plan = expand_sessions(PLAN), {**PLAN, "pauses": pause}
+    sessions = expand_sessions(plan)
+    gone = {s["id"] for s in full} - {s["id"] for s in sessions}
+    assert gone and all(s["sport"] == "swim" or s["kind"] == "brick" for s in full if s["id"] in gone)
+    assert sess("2027-03-12", "swim", sessions)["id"] == sess("2027-03-12", "swim", full)["id"]
+    swap = {"action": "swap_days", "dates": ["2027-03-11", "2027-03-12"], "reason": "x"}
+    store = coach.merge({}, {"review": {"date": DAY, **TEXT, "changes": [swap]}}, DAY + "T06:00:00-08:00")
+    block = coach.apply_reviews(sessions, store, {}, date(2027, 3, 8), None, pause)
+    assert block["changes"][0]["why"] == "no swim sessions until Thu Mar 11"
+    assert sess("2027-03-12", "swim", sessions)
+
+
+def test_edits_change_one_session():
+    sessions = expand_sessions({**PLAN, "edits": {BIKE: {"kind": "easy", "title": "Spin", "minutes": 40}}})
+    s = sess("2027-03-09", "bike", sessions)
+    assert (s["title"], s["minutes"], s["hard"]) == ("Spin", 40, False)
 
 
 def test_digest_flags_old_data():

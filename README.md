@@ -13,7 +13,7 @@ build pipeline and look, extended to swim, bike and run.
 
 | Phase | Weeks | Dates | Focus |
 |---|---|---|---|
-| Recover and test | 1–2 | to Jan 3 | One easy week after Hyrox, then FTP, 5 km and swim CSS tests |
+| Recover and test | 1–2 | to Jan 3 | One easy week after Hyrox, then FTP and 5 km tests (swim CSS test Jan 22) |
 | Base | 3–10 | to Feb 28 | Aerobic volume, run frequency up to 4 a week. Week 6 lighter, week 10 retests |
 | Build | 11–18 | to Apr 25 | Threshold bike and run, race-pace blocks in long rides. Week 14 lighter, week 18 retests |
 | Race-specific | 19–24 | to Jun 6 | Race pace off the bike, open water from mid-May, full rehearsal Sat May 29 |
@@ -198,6 +198,15 @@ moves.
 
 ```json
 "done": [{ "date": "2027-03-16", "sport": "bike", "note": "Trainer ride, watch died" }]
+```
+
+**Leaving something out for a while:** a `pauses` entry takes out every session of a sport or kind
+between two dates. The coach can't put them back. To change one session, use `edits` with its id
+(the `id` in `data.json`).
+
+```json
+"pauses": [{ "what": "swim", "from": "2027-03-01", "to": "2027-03-10", "note": "Pool closed" }],
+"edits": { "2027-03-12-7": { "title": "Easy swim 2000 with drills", "minutes": 40, "swim_m": 2000 } }
 ```
 
 **Extra work:** `addons` adds a note to sessions by `kinds` or `sports` from an optional `from`

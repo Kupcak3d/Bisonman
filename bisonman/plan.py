@@ -94,6 +94,18 @@ def apply_done(plan, sessions):
                 s.setdefault("notes", []).append(d["note"])
 
 
+def is_paused(s, pauses):
+    """The pause covering this session, or None. A pause names a sport or a kind ("swim", "brick")."""
+    return next((p for p in pauses if p["what"] in (s["sport"], s["kind"]) and p["from"] <= s["date"] <= p["to"]), None)
+
+
+def apply_edits(plan, sessions):
+    """Overwrite fields of single sessions from plan["edits"]: {session id: {"title": ..., ...}}."""
+    for s in sessions:
+        s.update(plan.get("edits", {}).get(s["id"], {}))
+        s["hard"] = s["kind"] in HARD_KINDS
+
+
 def expand_sessions(plan):
     """Every planned session with a concrete date, after swaps, sorted by date."""
     out = []
@@ -110,9 +122,12 @@ def expand_sessions(plan):
                 "hard": s["kind"] in HARD_KINDS,
                 "run_km": s.get("run_km", 0),
             })
+    apply_edits(plan, out)
     apply_addons(plan, out)
     apply_swaps(plan, out)
     apply_done(plan, out)
+    # Ids are set before this, so taking sessions out never renumbers the others.
+    out = [s for s in out if not is_paused(s, plan.get("pauses", []))]
     return sorted(out, key=lambda s: (s["date"], s["id"]))
 
 

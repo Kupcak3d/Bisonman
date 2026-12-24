@@ -29,7 +29,7 @@ from pathlib import Path
 from statistics import mean, pstdev
 from zoneinfo import ZoneInfo
 
-from .plan import ROOT, expand_sessions, load_plan, retitle, short
+from .plan import ROOT, expand_sessions, is_paused, load_plan, retitle, short
 
 FILE = ROOT / "data" / "coach.json"
 LIVE = "https://kupcak3d.github.io/Bisonman/data.json"
@@ -252,7 +252,18 @@ def apply_change(c, sessions, made, approved, hold, today):
     return {"date": s["date"], "last": s["date"], "text": text, "cut": max(0, minutes - s["minutes"])}
 
 
-def apply_reviews(sessions, store, given, today, hold=None):
+def apply_within(c, sessions, pauses, *args):
+    """apply_change on a copy, refusing anything that lands a session inside a pause."""
+    trial = copy.deepcopy(sessions)
+    did = apply_change(c, trial, *args)
+    for s in trial:
+        p = is_paused(s, pauses)
+        if p:
+            raise Refused(f"no {p['what']} sessions until {short(date.fromisoformat(p['to']))}")
+    return trial, did
+
+
+def apply_reviews(sessions, store, given, today, hold=None, pauses=()):
     """Apply every stored review in order. Edits `sessions` and returns the dashboard's coach block."""
     planned = {}
     for s in sessions:
@@ -277,8 +288,7 @@ def apply_reviews(sessions, store, given, today, hold=None):
             try:
                 if i >= MAX_CHANGES:
                     raise Refused(f"over {MAX_CHANGES} changes in one review")
-                trial = copy.deepcopy(sessions)
-                did = apply_change(c, trial, day, False, hold, t)
+                trial, did = apply_within(c, sessions, pauses, day, False, hold, t)
                 wk = week_of.get(c.get("session"))
                 if did["cut"] and cut.get(wk, 0) + did["cut"] > MAX_WEEK_CUT * planned[wk]:
                     raise Refused(f"would cut over {round(MAX_WEEK_CUT * 100)}% of week {wk}; propose it instead")
@@ -301,7 +311,7 @@ def apply_reviews(sessions, store, given, today, hold=None):
             trial = copy.deepcopy(sessions)
             try:
                 for c in p["changes"]:
-                    did = apply_change(c, trial, day, True, hold, t)
+                    trial, did = apply_within(c, trial, pauses, day, True, hold, t)
                     if did["date"] < answered:
                         raise Refused("answered after the day had passed")
                     row["changes"].append({k: did[k] for k in ("date", "last", "text")})
@@ -341,6 +351,12 @@ def plan_changes(block, today):
             rows += [{"date": c["date"], "change": c["text"], "reason": f"You OK'd: {p['title']}", "by": "coach", "id": p["id"]}
                      for c in p["changes"] if c["last"] >= today.isoformat()]
     return rows
+
+
+def pause_rows(pauses, today):
+    """Rows for "Why the plan changed": pauses that haven't ended."""
+    return [{"date": p["from"], "change": f"No {p['what']} sessions until {short(date.fromisoformat(p['to']))}",
+             "reason": p["note"], "by": "you"} for p in pauses if p["to"] >= today.isoformat()]
 
 
 def hold_reason(load_rows, flags, today):
@@ -414,7 +430,8 @@ def digest(d, now=None):
         "done_vs_planned": [s for s in ({k: x.get(k) for k in ("date", "sport", "title", "status", "fit", "minutes", "actual_min", "run_km", "actual_km")}
                                          for x in d["sessions"] if ago(10) <= x["date"] <= t and x["kind"] != "rest")],
         "week": next((w for w in reversed(d["weeks"]) if w["start"] <= t), None),
-        "alerts": d["alerts"], "rule_changes": [c for c in d["changes"] if c.get("by") != "coach"],
+        "alerts": d["alerts"], "rule_changes": [c for c in d["changes"] if c.get("by") not in ("coach", "you")],
+        "pauses": [c for c in d["changes"] if c.get("by") == "you"],
         "next_days": [{k: s[k] for k in keep if k in s} for s in d["sessions"] if t <= s["date"] <= ahead],
         "past_reviews": [{k: r[k] for k in ("date", *TEXTS)} for _, r in sorted((block.get("store") or {}).get("reviews", {}).items())[-5:]],
         "past_changes": block.get("changes", []), "past_proposals": block.get("proposals", []),
@@ -425,7 +442,8 @@ def check(raw, d, plan=None):
     """(review ready to send, problems) by replaying the build with this review added."""
     review = clean_review(raw)
     problems = [] if review["date"] == d["today"] else [f"date must be {d['today']}, the dashboard's today"]
-    sessions = expand_sessions(plan or load_plan())
+    plan = plan or load_plan()
+    sessions = expand_sessions(plan)
     titles = {s["id"]: s["title"] for s in sessions}
     for c in [*raw.get("changes", []), *(c for p in raw.get("proposals", []) for c in p.get("changes", []))]:
         if c.get("session") in titles:
@@ -438,7 +456,8 @@ def check(raw, d, plan=None):
     old = (d.get("coach") or {}).get("store") or {}
     store = {"reviews": {**old.get("reviews", {}), review["date"]: review | {"at": d["generated_at"]}}}
     today = date.fromisoformat(d["today"])
-    block = apply_reviews(sessions, store, answers(old, []), today, hold_reason(d["load"], d["readiness"], today))
+    block = apply_reviews(sessions, store, answers(old, []), today, hold_reason(d["load"], d["readiness"], today),
+                          plan.get("pauses", []))
     mine = [x for x in [*block["changes"], *block["proposals"]] if x["made"] == review["date"]]
     problems += [f"{x.get('title') or x['action']}: {x['why']}" for x in mine if x["status"] in ("refused", "blocked")]
     return review, problems
