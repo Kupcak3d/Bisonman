@@ -506,7 +506,7 @@ function renderRecovery(d) {
 
 function renderChanges(d) {
   $("changes").innerHTML = d.changes.length
-    ? d.changes.map((c) => `<li><b>${shortDate(c.date)}:</b> ${esc(c.change)}${c.by === "coach" ? ` <span class="muted">· coach</span>` : ""}<small>${esc(c.reason)}</small></li>`).join("")
+    ? d.changes.map((c) => `<li><b>${shortDate(c.date)}:</b> ${esc(c.change)}${c.by === "coach" ? ` <span class="muted">· coach</span>` : c.by === "you" ? ` <span class="muted">· your call</span>` : ""}<small>${esc(c.reason)}</small></li>`).join("")
     : `<li>No changes. The plan is running as written.</li>`;
 }
 

@@ -5,7 +5,7 @@ from bisonman.adapt import adapt
 from bisonman.load import daily_loads, series
 from bisonman.plan import expand_sessions, load_plan
 
-PLAN = {**load_plan(), "done": [], "swaps": [], "tests": []}  # fixtures independent of hand edits
+PLAN = {**load_plan(), "done": [], "swaps": [], "tests": [], "pauses": [], "edits": {}}  # fixtures independent of hand edits
 
 
 def run(activities, wellness=None, tests=(), today="2027-03-17", plan=PLAN):

@@ -106,9 +106,10 @@ def main(argv=None):
     load_rows = series(tss_by_day, history_start, today)
     # The coach's changes go first so the safety rules in adapt() have the last word.
     hold = coach.hold_reason(load_rows, readiness_flags(well, today), today)
-    coach_block = coach.apply_reviews(sessions, coach_store, coach.answers(coach_store, coach_answers), today, hold)
+    coach_block = coach.apply_reviews(sessions, coach_store, coach.answers(coach_store, coach_answers), today, hold,
+                                      plan.get("pauses", []))
     result = adapt(plan, sessions, activities, well, tests, z, load_rows, today)
-    result["changes"] = coach.plan_changes(coach_block, today) + result["changes"]
+    result["changes"] = coach.pause_rows(plan.get("pauses", []), today) + coach.plan_changes(coach_block, today) + result["changes"]
     load_plan_rows = plan_load(result, activities, load_rows, today)
     for s in result["sessions"]:
         for k in ("title", "original_title"):

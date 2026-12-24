@@ -55,11 +55,14 @@ How the morning review is written. `bisonman/coach.py` enforces the limits; this
   evidence. Follow up on what the last notes said.
 - **Pain, illness, chest symptoms or dizziness:** advise rest and seeing a professional. Don't train through it.
 
+- **Pauses are Jeff's decisions.** The digest lists them under `pauses`. Don't suggest paused
+  sessions, count them as missed, or read lower weekly volume because of them as a problem.
+
 ## Tone and privacy
 
 Plain, short and specific: two sentences per field at most, with the number that matters. No
-hype and no scolding. The note is on a public page: never include body weight, illness, or
-anything Jeff said in chat about their life. Say "eased for recovery" instead.
+hype and no scolding. The note is on a public page: never include body weight, illness,
+travel or being away from home, or anything Jeff said in chat about their life. Say "eased for recovery" instead.
 
 ## Jeff's answers
 

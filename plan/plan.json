@@ -6,6 +6,55 @@
  "done": [],
  "addons": [],
  "tests": [],
+ "pauses": [
+  {
+   "what": "brick",
+   "from": "2026-12-24",
+   "to": "2027-02-18",
+   "note": "Your choice: no runs off the bike for 8 weeks"
+  },
+  {
+   "what": "swim",
+   "from": "2026-12-24",
+   "to": "2027-01-15",
+   "note": "No pool for now. Gym work once a week keeps your pulling muscles going, and the swim test moves to Fri Jan 22"
+  }
+ ],
+ "edits": {
+  "2026-12-31-4": {
+   "sport": "strength",
+   "kind": "strength",
+   "title": "Swim strength 30 min: lat pulldowns, seated rows, straight-arm cable pulldowns, planks",
+   "minutes": 30,
+   "swim_m": 0
+  },
+  "2027-01-08-6": {
+   "sport": "strength",
+   "kind": "strength",
+   "title": "Swim strength 30 min: lat pulldowns, seated rows, straight-arm cable pulldowns, planks",
+   "minutes": 30,
+   "swim_m": 0
+  },
+  "2027-01-15-6": {
+   "sport": "strength",
+   "kind": "strength",
+   "title": "Swim strength 30 min: lat pulldowns, seated rows, straight-arm cable pulldowns, planks",
+   "minutes": 30,
+   "swim_m": 0
+  },
+  "2027-01-20-3": {
+   "kind": "easy",
+   "title": "Back in the water: easy 2000 with drills",
+   "minutes": 40,
+   "swim_m": 2000
+  },
+  "2027-01-22-6": {
+   "kind": "test",
+   "title": "Swim CSS test: warm-up, 400 m all-out, 10 min easy, 200 m all-out",
+   "minutes": 45,
+   "swim_m": 2200
+  }
+ },
  "race": {
   "name": "Ironman 70.3",
   "date": "2027-06-27",
@@ -69,7 +118,7 @@
     1,
     2
    ],
-   "goal": "One easy week after Hyrox, then swim CSS, FTP and 5 km tests to set every target."
+   "goal": "One easy week after Hyrox, then FTP and 5 km tests to set the bike and run targets. The swim test is Jan 22."
   },
   {
    "name": "Base",

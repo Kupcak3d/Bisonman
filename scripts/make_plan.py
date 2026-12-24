@@ -21,7 +21,7 @@ EASY_MIN_PER_KM = 6.5
 
 PHASES = [
     {"name": "Recover and test", "weeks": [1, 2],
-     "goal": "One easy week after Hyrox, then swim CSS, FTP and 5 km tests to set every target."},
+     "goal": "One easy week after Hyrox, then FTP and 5 km tests to set the bike and run targets. The swim test is Jan 22."},
     {"name": "Base", "weeks": list(range(3, 11)),
      "goal": "Aerobic volume in all three, run frequency up to 4 a week. Week 6 is lighter; week 10 retests."},
     {"name": "Build", "weeks": list(range(11, 19)),
@@ -240,6 +240,8 @@ def main():
         "done": old.get("done", []),
         "addons": old.get("addons", []),
         "tests": old.get("tests", []),
+        "pauses": old.get("pauses", []),
+        "edits": old.get("edits", {}),
         "race": old.get("race") or {
             "name": "Ironman 70.3",
             "date": "2027-06-27",
