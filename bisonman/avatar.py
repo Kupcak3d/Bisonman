@@ -13,7 +13,7 @@ MOODS = [(35, "exhausted"), (55, "tired"), (75, "ready"), (101, "fired_up")]
 MOOD_LABEL = {"exhausted": "Exhausted", "tired": "Tired", "ready": "Ready", "fired_up": "Fired up"}
 
 # (key, name, week it unlocks). The cap shows when he swims, the helmet when he rides.
-GEAR = [("cap", "Swim cap", 3), ("helmet", "Aero helmet", 11), ("bib", "Race bib", 19)]
+GEAR = [("cap", "Swim cap", 3), ("helmet", "Aero helmet", 11), ("bib", "Race bib", 18)]
 PRIORITY = {"race": 0, "rehearsal": 1, "test": 2, "intervals": 3, "tempo": 3, "long": 4, "open_water": 5}
 GEAR_COMPLIANCE = 0.7        # share of past sessions done to keep earning gear
 MIN_LOAD_HISTORY = 21        # days of activities before the load half counts

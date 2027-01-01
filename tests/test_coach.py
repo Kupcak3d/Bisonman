@@ -8,7 +8,7 @@ from bisonman.adapt import apply_load, apply_readiness
 from bisonman.plan import expand_sessions, load_plan, retitle
 
 PLAN = {**load_plan(), "done": [], "swaps": [], "tests": [], "addons": [], "pauses": [], "edits": {}}
-DAY = "2027-03-08"  # Monday of week 12
+DAY = "2027-03-29"  # Monday of week 13
 TEXT = {k: "Fine." for k in coach.TEXTS}
 
 
@@ -27,42 +27,42 @@ def says(answer, key="changes", at=DAY):
     return lambda r: {x["id"]: {"id": x["id"], "answer": answer, "at": at + "T07:00:00-08:00"} for x in r[key]}
 
 
-BIKE, LONG = "2027-03-09-1", "2027-03-13-9"
+BIKE, LONG = "2027-03-30-1", "2027-04-03-9"
 EASE = {"action": "ease", "session": BIKE, "reason": "Low HRV"}
 
 
 def test_ids_point_at_the_sessions_these_tests_use():
-    assert sess("2027-03-09", "bike")["id"] == BIKE and sess("2027-03-09", "bike")["hard"]
-    assert sess("2027-03-13", "bike")["id"] == LONG and sess("2027-03-13", "bike")["minutes"] == 210
+    assert sess("2027-03-30", "bike")["id"] == BIKE and sess("2027-03-30", "bike")["hard"]
+    assert sess("2027-04-03", "bike")["id"] == LONG and sess("2027-04-03", "bike")["minutes"] == 210
 
 
 def test_ease_makes_a_hard_session_easy_and_can_be_undone():
     sessions, block = run([EASE])
-    s = sess("2027-03-09", "bike", sessions)
+    s = sess("2027-03-30", "bike", sessions)
     assert (s["kind"], s["hard"], s["minutes"]) == ("easy", False, 60)
     assert s["original_title"].startswith("5 x 5 min") and s["notes"] == ["Coach: Low HRV"]
     assert block["changes"][0]["status"] == "active"
-    assert coach.plan_changes(block, date(2027, 3, 8))[0]["by"] == "coach"
+    assert coach.plan_changes(block, date(2027, 3, 29))[0]["by"] == "coach"
     sessions, block = run([EASE], given=says("undo"))
-    assert sess("2027-03-09", "bike", sessions)["hard"]
-    assert block["changes"][0]["status"] == "undone" and coach.plan_changes(block, date(2027, 3, 8)) == []
+    assert sess("2027-03-30", "bike", sessions)["hard"]
+    assert block["changes"][0]["status"] == "undone" and coach.plan_changes(block, date(2027, 3, 29)) == []
 
 
 def test_shorten_rewrites_the_title_and_never_adds():
     sessions, _ = run([{"action": "shorten", "session": LONG, "minutes": 180, "reason": "Load"}])
-    s = sess("2027-03-13", "bike", sessions)
+    s = sess("2027-04-03", "bike", sessions)
     assert s["minutes"] == 180 and s["title"].startswith("Long ride 3:00 @")
     for minutes in (240, 60):
         sessions, block = run([{"action": "shorten", "session": LONG, "minutes": minutes, "reason": "x"}])
-        assert block["changes"][0]["status"] == "refused" and sess("2027-03-13", "bike", sessions)["minutes"] == 210
+        assert block["changes"][0]["status"] == "refused" and sess("2027-04-03", "bike", sessions)["minutes"] == 210
 
 
 @pytest.mark.parametrize("change", [
     {"action": "extend", "session": LONG, "minutes": 230},
     {"action": "skip", "session": LONG},
-    {"action": "move", "session": LONG, "to": "2027-03-14"},
-    {"action": "ease", "session": "2027-03-16-1"},                # 8 days out
-    {"action": "swap_days", "dates": ["2027-03-14", "2027-03-15"]},  # across weeks
+    {"action": "move", "session": LONG, "to": "2027-04-04"},
+    {"action": "ease", "session": "2027-04-06-1"},                # 8 days out
+    {"action": "swap_days", "dates": ["2027-04-04", "2027-04-05"]},  # across weeks
     {"action": "ease", "session": BIKE, "was": "Some older title"},
 ])
 def test_own_changes_outside_the_limits_are_refused(change):
@@ -74,7 +74,7 @@ def test_own_changes_outside_the_limits_are_refused(change):
 
 def test_tests_and_race_are_protected():
     t = next(s for s in expand_sessions(PLAN) if s["kind"] == "test")
-    _, block = run([{"action": "ease", "session": t["id"], "reason": "x"}], day="2026-12-28", today="2026-12-28")
+    _, block = run([{"action": "ease", "session": t["id"], "reason": "x"}], day="2027-01-18", today="2027-01-18")
     assert "OK" in block["changes"][0]["why"]
     race = next(s for s in expand_sessions(PLAN) if s["kind"] == "race")
     skip = {"title": "Skip", "reason": "x", "changes": [{"action": "skip", "session": race["id"], "reason": "x"}]}
@@ -83,22 +83,22 @@ def test_tests_and_race_are_protected():
 
 
 def test_swap_days_moves_whole_days_but_not_hard_days_together():
-    sessions, block = run([{"action": "swap_days", "dates": ["2027-03-11", "2027-03-12"], "reason": "x"}])
+    sessions, block = run([{"action": "swap_days", "dates": ["2027-04-01", "2027-04-02"], "reason": "x"}])
     assert block["changes"][0]["status"] == "active"
-    assert sess("2027-03-11", "swim", sessions)["moved"]
+    assert sess("2027-04-01", "swim", sessions)["moved"]
     s = expand_sessions(PLAN)
     for x in s:
-        x["hard"] = x["date"] in ("2027-03-09", "2027-03-12")
-    c = coach.clean_change({"action": "swap_days", "dates": ["2027-03-10", "2027-03-12"], "reason": "x"}, DAY)
+        x["hard"] = x["date"] in ("2027-03-30", "2027-04-02")
+    c = coach.clean_change({"action": "swap_days", "dates": ["2027-03-31", "2027-04-02"], "reason": "x"}, DAY)
     with pytest.raises(coach.Refused, match="closer"):
         coach.apply_change(c, s, DAY, False, None, DAY)
 
 
 def test_weekly_cut_and_change_count_are_capped():
-    ids = [s["id"] for s in expand_sessions(PLAN) if s["week"] == 12 and s["sport"] == "bike"]
+    ids = [s["id"] for s in expand_sessions(PLAN) if s["week"] == 13 and s["sport"] == "bike"]
     easy = [{"action": "ease", "session": LONG, "reason": "x"}]
     _, block = run(easy + [EASE, {"action": "shorten", "session": ids[1], "minutes": 45, "title": "Ride 45 min", "reason": "x"}])
-    total = sum(s["minutes"] for s in expand_sessions(PLAN) if s["week"] == 12)
+    total = sum(s["minutes"] for s in expand_sessions(PLAN) if s["week"] == 13)
     assert sum(c["cut"] for c in block["changes"] if c["status"] == "active") <= coach.MAX_WEEK_CUT * total
     _, block = run([{"action": "shorten", "session": LONG, "minutes": 205 - i, "reason": "x"} for i in range(4)])
     assert [c["status"] for c in block["changes"]] == ["active"] * 3 + ["refused"]
@@ -109,14 +109,14 @@ MORE = {"title": "Longer ride", "reason": "Going well", "changes": [{"action": "
 
 def test_proposals_do_nothing_until_ok_and_respect_the_hold():
     sessions, block = run(proposals=[MORE])
-    assert block["proposals"][0]["status"] == "open" and sess("2027-03-13", "bike", sessions)["minutes"] == 210
+    assert block["proposals"][0]["status"] == "open" and sess("2027-04-03", "bike", sessions)["minutes"] == 210
     ok = says("ok", "proposals")
     sessions, block = run(proposals=[MORE], given=ok)
-    assert block["proposals"][0]["status"] == "approved" and sess("2027-03-13", "bike", sessions)["minutes"] == 240
+    assert block["proposals"][0]["status"] == "approved" and sess("2027-04-03", "bike", sessions)["minutes"] == 240
     sessions, block = run(proposals=[MORE], given=ok, hold="load ratio 1.4")
-    assert block["proposals"][0]["status"] == "blocked" and sess("2027-03-13", "bike", sessions)["minutes"] == 210
-    sessions, _ = run(proposals=[MORE], given=says("ok", "proposals", "2027-03-14"), today="2027-03-14")
-    assert sess("2027-03-13", "bike", sessions)["minutes"] == 210  # OK'd too late
+    assert block["proposals"][0]["status"] == "blocked" and sess("2027-04-03", "bike", sessions)["minutes"] == 210
+    sessions, _ = run(proposals=[MORE], given=says("ok", "proposals", "2027-04-04"), today="2027-04-04")
+    assert sess("2027-04-03", "bike", sessions)["minutes"] == 210  # OK'd too late
 
 
 def test_an_ok_only_covers_the_exact_content():
@@ -127,67 +127,67 @@ def test_an_ok_only_covers_the_exact_content():
 
 
 def test_hold_reasons():
-    t = date(2027, 3, 8)
+    t = date(2027, 3, 29)
     assert "1.4" in coach.hold_reason([{"acwr": 1.4}], [], t)
-    low = [{"date": "2027-03-07", "low": True}, {"date": "2027-03-08", "low": True}]
+    low = [{"date": "2027-03-28", "low": True}, {"date": "2027-03-29", "low": True}]
     assert coach.hold_reason([{"acwr": 1.0}], low, t) and not coach.hold_reason([{"acwr": 1.0}], low[:1], t)
 
 
 def test_safety_rules_run_on_top_without_doubling_up():
-    today = date(2027, 3, 9)
+    today = date(2027, 3, 30)
     sessions, _ = run([EASE, {"action": "shorten", "session": LONG, "minutes": 190, "reason": "x"}])
     for s in sessions:
         s["status"] = "upcoming"
         s.setdefault("notes", [])
-    flags = [{"date": d, "low": True, "reasons": ["HRV"]} for d in ("2027-03-08", "2027-03-09")]
+    flags = [{"date": d, "low": True, "reasons": ["HRV"]} for d in ("2027-03-29", "2027-03-30")]
     changes = []
     apply_readiness(sessions, flags, today, changes, [])
     assert changes == []  # the coach already eased Tuesday, so Wednesday's intervals stay
     apply_load(sessions, [{"acwr": 1.6}], today, 60, changes, [])
-    ride = sess("2027-03-13", "bike", sessions)
+    ride = sess("2027-04-03", "bike", sessions)
     assert ride["minutes"] == 170 and "2:50" in ride["title"]  # 80% of the planned 210, not of 190
 
 
 def test_coach_issue_answers():
-    issue = {"number": 5, "created_at": "2027-03-08T06:30:00Z", "body": "### Answer\n\nundo c-20270308-ab12"}
-    assert logs.to_coach(issue)["id"] == "c-20270308-ab12"
-    assert logs.to_coach(issue)["date"] == "2027-03-07"  # Vancouver
+    issue = {"number": 5, "created_at": "2027-03-29T06:30:00Z", "body": "### Answer\n\nundo c-20270329-ab12"}
+    assert logs.to_coach(issue)["id"] == "c-20270329-ab12"
+    assert logs.to_coach(issue)["date"] == "2027-03-28"  # Vancouver
     assert logs.to_coach({**issue, "body": "### Answer\n\ndrop table"}) is None
-    newest = coach.answers({"answers": [{"id": "x", "answer": "ok", "at": "2027-03-08T09:00:00-07:00"}]},
-                           [{"id": "x", "answer": "no", "at": "2027-03-08T08:30:00-08:00"}])
+    newest = coach.answers({"answers": [{"id": "x", "answer": "ok", "at": "2027-03-29T09:00:00-07:00"}]},
+                           [{"id": "x", "answer": "no", "at": "2027-03-29T08:30:00-08:00"}])
     assert newest["x"]["answer"] == "no"  # 16:30 UTC beats 16:00 UTC
 
 
 def test_pauses_take_sessions_out_and_the_coach_cannot_bring_them_back():
-    pause = [{"what": "swim", "from": "2027-03-08", "to": "2027-03-11", "note": "x"},
-             {"what": "brick", "from": "2027-03-08", "to": "2027-03-14", "note": "x"}]
+    pause = [{"what": "swim", "from": "2027-03-29", "to": "2027-04-01", "note": "x"},
+             {"what": "brick", "from": "2027-03-29", "to": "2027-04-04", "note": "x"}]
     full, plan = expand_sessions(PLAN), {**PLAN, "pauses": pause}
     sessions = expand_sessions(plan)
     gone = {s["id"] for s in full} - {s["id"] for s in sessions}
     assert gone and all(s["sport"] == "swim" or s["kind"] == "brick" for s in full if s["id"] in gone)
-    assert sess("2027-03-12", "swim", sessions)["id"] == sess("2027-03-12", "swim", full)["id"]
-    swap = {"action": "swap_days", "dates": ["2027-03-11", "2027-03-12"], "reason": "x"}
+    assert sess("2027-04-02", "swim", sessions)["id"] == sess("2027-04-02", "swim", full)["id"]
+    swap = {"action": "swap_days", "dates": ["2027-04-01", "2027-04-02"], "reason": "x"}
     store = coach.merge({}, {"review": {"date": DAY, **TEXT, "changes": [swap]}}, DAY + "T06:00:00-08:00")
-    block = coach.apply_reviews(sessions, store, {}, date(2027, 3, 8), None, pause)
-    assert block["changes"][0]["why"] == "no swim sessions until Thu Mar 11"
-    assert sess("2027-03-12", "swim", sessions)
+    block = coach.apply_reviews(sessions, store, {}, date(2027, 3, 29), None, pause)
+    assert block["changes"][0]["why"] == "no swim sessions until Thu Apr 1"
+    assert sess("2027-04-02", "swim", sessions)
 
 
 def test_edits_change_one_session():
     sessions = expand_sessions({**PLAN, "edits": {BIKE: {"kind": "easy", "title": "Spin", "minutes": 40}}})
-    s = sess("2027-03-09", "bike", sessions)
+    s = sess("2027-03-30", "bike", sessions)
     assert (s["title"], s["minutes"], s["hard"]) == ("Spin", 40, False)
 
 
 def test_digest_flags_old_data():
-    row = {"date": "2027-03-08", "load": 10, "ctl": 20, "atl": 20, "tsb": 0, "acwr": 1}
-    d = {"today": DAY, "generated_at": "2027-03-08T20:15-08:00", "wellness": [{"date": DAY, "sleep_score": 80}],
+    row = {"date": "2027-03-29", "load": 10, "ctl": 20, "atl": 20, "tsb": 0, "acwr": 1}
+    d = {"today": DAY, "generated_at": "2027-03-29T20:15-08:00", "wellness": [{"date": DAY, "sleep_score": 80}],
          "load": [row] * 10, "tests": [], "nutrition": {"days": []}, "recent_activities": [], "readiness": [],
          "projection": {"total": "", "target": "", "delta_s": 0, "legs": []}, "vo2max": {"estimate": []},
          "sessions": [], "weeks": [], "alerts": [], "changes": []}
-    old = coach.digest(d, datetime.fromisoformat("2027-03-09T05:41-08:00"))["read_this_first"]
+    old = coach.digest(d, datetime.fromisoformat("2027-03-30T05:41-08:00"))["read_this_first"]
     assert "9 HOURS OLD" in old[0]
-    assert coach.digest(d, datetime.fromisoformat("2027-03-08T20:45-08:00"))["read_this_first"] == []
+    assert coach.digest(d, datetime.fromisoformat("2027-03-29T20:45-08:00"))["read_this_first"] == []
 
 
 def test_malformed_reviews_are_rejected():
