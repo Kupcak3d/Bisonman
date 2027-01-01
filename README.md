@@ -9,15 +9,15 @@ build pipeline and look, extended to swim, bike and run.
 
 ## The plan
 
-27 weeks, Mon Dec 21 2026 to race day. Peaks at about 16 hours and 60 km of running a week.
+25 weeks, Mon Jan 4 2027 to race day. Peaks at about 15 hours and 55 km of running a week.
 
 | Phase | Weeks | Dates | Focus |
 |---|---|---|---|
-| Recover and test | 1–2 | to Jan 3 | One easy week after Hyrox, then FTP and 5 km tests (swim CSS test Jan 22) |
-| Base | 3–10 | to Feb 28 | Aerobic volume, run frequency up to 4 a week. Week 6 lighter, week 10 retests |
-| Build | 11–18 | to Apr 25 | Threshold bike and run, race-pace blocks in long rides. Week 14 lighter, week 18 retests |
-| Race-specific | 19–24 | to Jun 6 | Race pace off the bike, open water from mid-May, full rehearsal Sat May 29 |
-| Taper | 25–27 | Jun 7–27 | Volume down ~30% then ~50%, race Sunday |
+| Restart and test | 1–3 | to Jan 24 | Two easy weeks, then FTP, 5 km and swim CSS tests Jan 19–22 |
+| Base | 4–10 | to Mar 14 | Aerobic volume, run frequency up to 4 a week. Week 7 lighter, week 10 retests |
+| Build | 11–17 | to May 2 | Threshold bike and run, race-pace blocks in long rides. Week 14 lighter, week 17 retests |
+| Race-specific | 18–22 | to Jun 6 | Race pace off the bike, open water from mid-May, full rehearsal Sat May 29 |
+| Taper | 23–25 | Jun 7–27 | Volume down ~30% then ~50%, race Sunday |
 
 Target splits for 5:59: swim 40:00 (2:06/100 m), T1 5:00, bike 3:00:00 at 75–80% FTP (climbs
 capped at 85%), T2 3:00, run 2:11 (6:12/km). The bike is held back on purpose: sub-6 comes
@@ -162,7 +162,7 @@ behind him; only weather and the strip under his feet are in front.
 The score blends readiness (HRV and resting HR against their 7-day baselines, sleep score,
 Body Battery) and load (acute:chronic ratio and form). Gear unlocks with the plan, while at
 least 70% of past sessions are done: swim cap in week 3 (worn in the water), aero helmet in
-week 11 (worn on the bike), race bib in week 19. Click him for another tip. To preview, add
+week 11 (worn on the bike), race bib in week 18. Click him for another tip. To preview, add
 `?mood=tired&action=swim` to the URL (actions: `swim`, `ride`, `hammer`, `brick`, `sprint`,
 `jog`, `strength`, `race`, `rest`, `recover`).
 
